@@ -6,11 +6,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Loader2 } from "lucide-react";
 import {
-  createActivityListSchema,
-  type CreateActivityListInput,
-} from "@/modules/activities/activities.schemas";
-import type { HouseholdSummary } from "@/stores/meal-calendar-store";
-import { Button } from "@/components/ui/button";
+  createCalendarSchema,
+  type CreateCalendarInput,
+} from "@/modules/meals/meals.schemas";
+import type { HouseholdSummary } from "@/app/meals/_stores/meal-calendar-store";
+import { Button } from "@/shared/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -18,34 +18,23 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+} from "@/shared/ui/dialog";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
 
-const COLOR_OPTIONS = [
-  "#C4552D",
-  "#1D6FA5",
-  "#26734D",
-  "#B86E14",
-  "#BE3A56",
-  "#82388F",
-  "#147A7A",
-  "#334155",
-];
-
-interface CreateListDialogProps {
+interface CreateCalendarDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   households: HouseholdSummary[];
-  onSubmitList: (input: CreateActivityListInput) => Promise<void>;
+  onSubmitCalendar: (input: CreateCalendarInput) => Promise<void>;
 }
 
-export function CreateActivityListDialog({
+export function CreateCalendarDialog({
   open,
   onOpenChange,
   households,
-  onSubmitList,
-}: CreateListDialogProps) {
+  onSubmitCalendar,
+}: CreateCalendarDialogProps) {
   const [serverError, setServerError] = useState<string | null>(null);
 
   const {
@@ -55,22 +44,16 @@ export function CreateActivityListDialog({
     setValue,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<
-    z.input<typeof createActivityListSchema>,
-    unknown,
-    CreateActivityListInput
-  >({
-    resolver: zodResolver(createActivityListSchema),
+  } = useForm<z.input<typeof createCalendarSchema>, unknown, CreateCalendarInput>({
+    resolver: zodResolver(createCalendarSchema),
     defaultValues: {
       name: "",
-      color: "#C4552D",
       visibility: "PRIVATE",
       householdId: null,
     },
   });
 
   const visibility = useWatch({ control, name: "visibility" });
-  const selectedColor = useWatch({ control, name: "color" });
 
   const handleVisibilityChange = (nextVisibility: "PRIVATE" | "HOUSEHOLD") => {
     setValue("visibility", nextVisibility, { shouldValidate: true });
@@ -81,12 +64,11 @@ export function CreateActivityListDialog({
     }
   };
 
-  const onSubmit = async (values: CreateActivityListInput) => {
+  const onSubmit = async (values: CreateCalendarInput) => {
     setServerError(null);
     try {
-      await onSubmitList({
+      await onSubmitCalendar({
         name: values.name,
-        color: values.color,
         visibility: values.visibility,
         householdId:
           values.visibility === "HOUSEHOLD" ? values.householdId : null,
@@ -95,7 +77,7 @@ export function CreateActivityListDialog({
       onOpenChange(false);
     } catch (err) {
       setServerError(
-        err instanceof Error ? err.message : "No se pudo crear la lista"
+        err instanceof Error ? err.message : "No se pudo crear el calendario"
       );
     }
   };
@@ -104,9 +86,9 @@ export function CreateActivityListDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Nueva lista de actividades</DialogTitle>
+          <DialogTitle>Nuevo calendario de comidas</DialogTitle>
           <DialogDescription>
-            Crea una lista privada para ti o compártela con tu grupo familiar.
+            Mantén un calendario privado o compártelo con tu grupo familiar.
           </DialogDescription>
         </DialogHeader>
 
@@ -118,10 +100,10 @@ export function CreateActivityListDialog({
           )}
 
           <div className="space-y-1.5">
-            <Label htmlFor="list-name">Nombre de la lista</Label>
+            <Label htmlFor="calendar-name">Nombre del calendario</Label>
             <Input
-              id="list-name"
-              placeholder="Ej. Pendientes de casa"
+              id="calendar-name"
+              placeholder="Ej. Menú familiar semanal"
               {...register("name")}
             />
             {errors.name && (
@@ -130,31 +112,9 @@ export function CreateActivityListDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label>Color</Label>
-            <div className="flex flex-wrap gap-2">
-              {COLOR_OPTIONS.map((hex) => (
-                <button
-                  key={hex}
-                  type="button"
-                  onClick={() =>
-                    setValue("color", hex, { shouldValidate: true })
-                  }
-                  aria-label={`Color ${hex}`}
-                  className={`h-7 w-7 rounded-full border-2 transition-transform ${
-                    selectedColor === hex
-                      ? "scale-110 border-foreground"
-                      : "border-transparent"
-                  }`}
-                  style={{ backgroundColor: hex }}
-                />
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="list-visibility">Visibilidad</Label>
+            <Label htmlFor="calendar-visibility">Visibilidad</Label>
             <select
-              id="list-visibility"
+              id="calendar-visibility"
               value={visibility}
               onChange={(e) =>
                 handleVisibilityChange(
@@ -163,18 +123,23 @@ export function CreateActivityListDialog({
               }
               className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <option value="PRIVATE">Privada (solo yo)</option>
+              <option value="PRIVATE">Privado (solo yo)</option>
               <option value="HOUSEHOLD" disabled={households.length === 0}>
-                Compartida con grupo familiar
+                Compartido con grupo familiar
               </option>
             </select>
+            {households.length === 0 && (
+              <p className="text-xs text-muted-foreground">
+                Crea primero un grupo familiar para compartir un calendario.
+              </p>
+            )}
           </div>
 
           {visibility === "HOUSEHOLD" && households.length > 0 && (
             <div className="space-y-1.5">
-              <Label htmlFor="list-household">Grupo familiar</Label>
+              <Label htmlFor="calendar-household">Grupo familiar</Label>
               <select
-                id="list-household"
+                id="calendar-household"
                 {...register("householdId")}
                 className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
@@ -204,7 +169,7 @@ export function CreateActivityListDialog({
               {isSubmitting && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               )}
-              Crear lista
+              Crear calendario
             </Button>
           </DialogFooter>
         </form>

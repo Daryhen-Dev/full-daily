@@ -7,12 +7,12 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarDays, Loader2, Palette } from "lucide-react";
 import { loginSchema, type LoginInput } from "@/modules/core/core.schemas";
-import { apiRequest } from "@/lib/api/client";
+import { apiRequest } from "@/shared/lib/api/client";
 import {
   ModeToggleButton,
   ThemePickerDialog,
-} from "@/components/theme-switcher";
-import { Button } from "@/components/ui/button";
+} from "@/shared/components/theme-switcher";
+import { Button } from "@/shared/ui/button";
 import {
   Card,
   CardContent,
@@ -20,9 +20,9 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+} from "@/shared/ui/card";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
 
 export default function LoginPage() {
   const router = useRouter();

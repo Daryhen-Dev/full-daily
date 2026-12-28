@@ -12,28 +12,28 @@ import {
   Palette,
   Wallet,
 } from "lucide-react";
-import { THEMES } from "@/lib/themes";
-import { useTheme } from "@/components/theme-provider";
+import { THEMES } from "@/shared/lib/themes";
+import { useTheme } from "@/shared/components/theme-provider";
 import {
   ModeToggleButton,
   ThemePickerDialog,
-} from "@/components/theme-switcher";
-import type { SessionUser } from "@/stores/meal-calendar-store";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
+} from "@/shared/components/theme-switcher";
+import type { SessionUser } from "@/shared/lib/session-types";
+import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
+import { ScrollArea } from "@/shared/ui/scroll-area";
+import { Separator } from "@/shared/ui/separator";
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
-} from "@/components/ui/sheet";
+} from "@/shared/ui/sheet";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
+} from "@/shared/ui/tooltip";
 
 export type AppModuleId = "meals" | "activities";
 

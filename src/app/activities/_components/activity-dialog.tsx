@@ -15,12 +15,12 @@ import type {
   ActivityCategorySummary,
   ActivityItem,
   ActivityListSummary,
-} from "@/stores/activities-store";
+} from "@/app/activities/_stores/activities-store";
 import type {
   HouseholdSummary,
   SessionUser,
-} from "@/stores/meal-calendar-store";
-import { Button } from "@/components/ui/button";
+} from "@/shared/lib/session-types";
+import { Button } from "@/shared/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -28,10 +28,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+} from "@/shared/ui/dialog";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
+import { Textarea } from "@/shared/ui/textarea";
 
 const activityFormSchema = z.object({
   listId: z.string().uuid("Selecciona una lista obligatoria"),

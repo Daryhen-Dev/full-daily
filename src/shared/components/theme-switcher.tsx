@@ -1,16 +1,16 @@
 "use client";
 
 import { Check, Moon, Palette, Sun } from "lucide-react";
-import { THEMES } from "@/lib/themes";
-import { useTheme } from "@/components/theme-provider";
-import { Button } from "@/components/ui/button";
+import { THEMES } from "@/shared/lib/themes";
+import { useTheme } from "@/shared/components/theme-provider";
+import { Button } from "@/shared/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
+} from "@/shared/ui/dialog";
 
 interface ThemePickerDialogProps {
   open: boolean;

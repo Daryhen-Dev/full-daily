@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
-import { handleApiError, UnauthorizedError } from "@/lib/api/errors";
-import { ok } from "@/lib/api/response";
-import { REFRESH_COOKIE_NAME, setAuthCookies } from "@/lib/auth/session";
+import { handleApiError, UnauthorizedError } from "@/shared/lib/api/errors";
+import { ok } from "@/shared/lib/api/response";
+import { REFRESH_COOKIE_NAME, setAuthCookies } from "@/shared/lib/auth/session";
 import { refreshSchema } from "@/modules/core/core.schemas";
 import { refreshUserSession } from "@/modules/core/core.service";
 

@@ -1,9 +1,9 @@
 import { create } from "zustand";
-import { apiRequest, ApiClientError } from "@/lib/api/client";
+import { apiRequest, ApiClientError } from "@/shared/lib/api/client";
 import type {
   HouseholdSummary,
   SessionUser,
-} from "@/stores/meal-calendar-store";
+} from "@/shared/lib/session-types";
 import type {
   ActivityPriorityValue,
   ActivityStatusValue,

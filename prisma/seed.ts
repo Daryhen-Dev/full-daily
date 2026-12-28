@@ -2,7 +2,7 @@ import "dotenv/config";
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { hashPassword } from "../src/lib/auth/password";
+import { hashPassword } from "../src/shared/lib/auth/password";
 import {
   addDaysIsoDate,
   getMondayIsoDate,

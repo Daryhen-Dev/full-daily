@@ -1,8 +1,8 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
-import { authenticateRequest } from "@/lib/auth/session";
-import { handleApiError } from "@/lib/api/errors";
-import { ok } from "@/lib/api/response";
+import { authenticateRequest } from "@/shared/lib/auth/session";
+import { handleApiError } from "@/shared/lib/api/errors";
+import { ok } from "@/shared/lib/api/response";
 import { activityStatusSchema } from "@/modules/activities/activities.schemas";
 import { visibilitySchema } from "@/modules/meals/meals.schemas";
 import { listAllUserActivities } from "@/modules/activities/activities.service";

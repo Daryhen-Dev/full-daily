@@ -29,19 +29,23 @@ import {
   useActivitiesStore,
   type ActivityItem,
   type ActivityListStatusFilter,
-} from "@/stores/activities-store";
+} from "@/app/activities/_stores/activities-store";
 import type { ActivityPriorityValue } from "@/modules/activities/activities.schemas";
-import { apiRequest } from "@/lib/api/client";
-import { AppShell } from "@/components/layout/app-shell";
+import { apiRequest } from "@/shared/lib/api/client";
+import { AppShell } from "@/shared/components/app-shell";
 import {
   ActivityDialog,
   type ActivityDialogSubmitPayload,
-} from "@/components/activities/activity-dialog";
-import { CreateActivityListDialog } from "@/components/activities/create-list-dialog";
-import { CreateCategoryDialog } from "@/components/activities/create-category-dialog";
-import { CountdownBoard } from "@/components/activities/countdown-board";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+} from "@/app/activities/_components/activity-dialog";
+import { CreateActivityListDialog } from "@/app/activities/_components/create-list-dialog";
+import { CreateCategoryDialog } from "@/app/activities/_components/create-category-dialog";
+import { CountdownBoard } from "@/app/activities/_components/countdown-board";
+import {
+  formatOverdueElapsed,
+  formatScheduledAt,
+} from "@/app/activities/_lib/countdown-utils";
+import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -49,10 +53,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
+} from "@/shared/ui/dialog";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
+import { Skeleton } from "@/shared/ui/skeleton";
 
 const PRIORITY_META: Record<
   ActivityPriorityValue,
@@ -89,34 +93,6 @@ const STATUS_TABS: {
   { value: "IN_PROGRESS", label: "En progreso", icon: PlayCircle },
   { value: "DONE", label: "Completadas", icon: CheckCircle2 },
 ];
-
-const DATE_TIME_FORMATTER = new Intl.DateTimeFormat("es-ES", {
-  day: "2-digit",
-  month: "short",
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12: false,
-});
-
-function formatScheduledAt(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  return DATE_TIME_FORMATTER.format(date);
-}
-
-function formatOverdueElapsed(iso: string, nowMs: number): string {
-  const diffMin = Math.max(
-    1,
-    Math.floor((nowMs - new Date(iso).getTime()) / 60_000)
-  );
-  if (diffMin < 60) return `Hace ${diffMin}m`;
-  const hours = Math.floor(diffMin / 60);
-  const mins = diffMin % 60;
-  if (hours < 24) return mins > 0 ? `Hace ${hours}h ${mins}m` : `Hace ${hours}h`;
-  const days = Math.floor(hours / 24);
-  const remHours = hours % 24;
-  return remHours > 0 ? `Hace ${days}d ${remHours}h` : `Hace ${days}d`;
-}
 
 export default function ActivitiesPage() {
   const router = useRouter();

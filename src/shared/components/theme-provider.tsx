@@ -14,7 +14,7 @@ import {
   VALID_THEME_IDS,
   type ThemeId,
   type ThemeMode,
-} from "@/lib/themes";
+} from "@/shared/lib/themes";
 
 const STORAGE_THEME_KEY = "fd_theme";
 const STORAGE_MODE_KEY = "fd_mode";

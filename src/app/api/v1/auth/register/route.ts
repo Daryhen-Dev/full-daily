@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
-import { handleApiError } from "@/lib/api/errors";
-import { ok } from "@/lib/api/response";
-import { setAuthCookies } from "@/lib/auth/session";
+import { handleApiError } from "@/shared/lib/api/errors";
+import { ok } from "@/shared/lib/api/response";
+import { setAuthCookies } from "@/shared/lib/auth/session";
 import { registerSchema } from "@/modules/core/core.schemas";
 import { registerUser } from "@/modules/core/core.service";
 

@@ -22,7 +22,8 @@
 - [x] **T3** (`S4`) — Route: inline — Reusable `AppShell` navigation + Zustand `activities-store.ts` + mobile-first Spanish `/activities` UI & RHF/Zod dialogs. Commit: `e31c999`.
 - [x] **T4** (`S5`) — Route: inline — `activities.pgerd` & `full-daily-all.pgerd` + full checks + visual QA + independent security verification (PASS). Commit: `9b9c6cb`.
 - [x] **T5** (`S4`, `S3`) — Route: inline — Animated live countdown board (`Cronómetro` default view with `motion`, rolling digits, radial sweep, strict chronological order, filters) + unified `GET /api/v1/activities/items` API + security verification (PASS). Commit: `eea3609`.
-- [x] **T6** (`S4`) — Route: inline — Surface overdue uncompleted items in `Por listas` (`Vencidas` tab + count + overdue banner + top ordering) and separate visual grammar for Estado, Prioridad, and Categoría across both views. Commit: recorded in T6 commit.
+- [x] **T6** (`S4`) — Route: inline — Surface overdue uncompleted items in `Por listas` (`Vencidas` tab + count + overdue banner + top ordering) and separate visual grammar for Estado, Prioridad, and Categoría across both views. Commit: `41b3896`.
+- [x] **T7** — Route: inline — Colocate screen components/stores/lib under `src/app/<screen>/_*`, extract `src/shared/{ui,components,lib}`, update `components.json` and all imports. Commit: recorded in T7 commit.
 
 ## Log
 
@@ -31,3 +32,4 @@
 - **L3 (2026-12-28)**: "vamos con tu recomendación pero tu siempre vas hacer los comandos de prisma. Las activiades con List_id y category_id no son opcionales. Debemos tener 3 tipos de prioridades, fecha y hora debe sern tambien obligatorias"
 - **L4 (2026-12-28)**: "me gusta, pero debemos hacerlo mas dinamico, tendriamos que tener una pantalla para mostrar las actividades que van a ocurrir como un cronometro desendente. Todas las actividades sin orden de prioridad y con filtros, que sea animado, con mucha animación. Se entiende lo que te digo?" -> "si me gusta. hagamoslo"
 - **L5 (2026-12-28)**: "perfecto en cronometro esta bien, pero en por listas no aparece las que ya pasaron la fecha estableciada y no an sido culminadas. hay que arreglar eso. Tambien entre categorias y progreso no se distingue cual es cual que representan cada 1, mira con impeccable y arregla eso o dame un diseño para esa seccion mas amigable para el usuario."
+- **L6 (2026-12-28)**: "Me gusta, ahora quiero cambios en la trazabilidad del proyecto, soy mas del estilo que su pantalla tenga sus componentes y sis librerias se me hace mas facil recorrer el proyecto de esa manera y componentes, librerias ademas ui compartida aparte se entiende?" -> "me va esta arquitectora"

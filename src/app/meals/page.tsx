@@ -14,7 +14,7 @@ import {
 import {
   useMealCalendarStore,
   type MealEntryItem,
-} from "@/stores/meal-calendar-store";
+} from "@/app/meals/_stores/meal-calendar-store";
 import type {
   CreateCalendarInput,
   CreateMealEntryInput,
@@ -25,20 +25,20 @@ import {
   formatUtcDate,
   parseUtcDate,
 } from "@/modules/meals/week-utils";
-import { apiRequest } from "@/lib/api/client";
-import { AppShell } from "@/components/layout/app-shell";
-import { WeeklyCalendarGrid } from "@/components/meals/weekly-calendar-grid";
-import { MealEntryDialog } from "@/components/meals/meal-entry-dialog";
-import { CreateCalendarDialog } from "@/components/meals/create-calendar-dialog";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { apiRequest } from "@/shared/lib/api/client";
+import { AppShell } from "@/shared/components/app-shell";
+import { WeeklyCalendarGrid } from "@/app/meals/_components/weekly-calendar-grid";
+import { MealEntryDialog } from "@/app/meals/_components/meal-entry-dialog";
+import { CreateCalendarDialog } from "@/app/meals/_components/create-calendar-dialog";
+import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from "@/shared/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -46,10 +46,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
+} from "@/shared/ui/dialog";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
+import { Skeleton } from "@/shared/ui/skeleton";
 
 function formatWeekRangeLabel(weekStart: string): string {
   const start = parseUtcDate(weekStart);

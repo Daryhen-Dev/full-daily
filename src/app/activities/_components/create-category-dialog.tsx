@@ -9,8 +9,8 @@ import {
   createActivityCategorySchema,
   type CreateActivityCategoryInput,
 } from "@/modules/activities/activities.schemas";
-import type { HouseholdSummary } from "@/stores/meal-calendar-store";
-import { Button } from "@/components/ui/button";
+import type { HouseholdSummary } from "@/shared/lib/session-types";
+import { Button } from "@/shared/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -18,9 +18,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+} from "@/shared/ui/dialog";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
 
 const COLOR_OPTIONS = [
   "#26734D",

@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { UnauthorizedError } from "@/lib/api/errors";
+import { UnauthorizedError } from "@/shared/lib/api/errors";
 import {
   AccessTokenPayload,
   REFRESH_TOKEN_TTL_DAYS,
   verifyAccessToken,
-} from "@/lib/auth/jwt";
+} from "@/shared/lib/auth/jwt";
 
 export const ACCESS_COOKIE_NAME = "fd_access_token";
 export const REFRESH_COOKIE_NAME = "fd_refresh_token";

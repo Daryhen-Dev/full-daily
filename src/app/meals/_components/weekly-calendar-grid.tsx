@@ -8,10 +8,10 @@ import {
   getWeekDates,
   parseUtcDate,
 } from "@/modules/meals/week-utils";
-import type { MealEntryItem } from "@/stores/meal-calendar-store";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import type { MealEntryItem } from "@/app/meals/_stores/meal-calendar-store";
+import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
+import { Skeleton } from "@/shared/ui/skeleton";
 
 const MEAL_SLOTS: { type: MealTypeValue; label: string; dotClass: string }[] = [
   { type: "BREAKFAST", label: "Desayuno", dotClass: "bg-amber-500" },

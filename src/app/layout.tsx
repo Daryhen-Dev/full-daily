@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { ThemeProvider } from "@/components/theme-provider";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { ThemeProvider } from "@/shared/components/theme-provider";
+import { TooltipProvider } from "@/shared/ui/tooltip";
 import "./globals.css";
 
 const geistSans = Geist({

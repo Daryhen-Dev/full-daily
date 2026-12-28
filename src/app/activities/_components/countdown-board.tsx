@@ -19,10 +19,17 @@ import type {
   ActivityCategorySummary,
   ActivityItem,
   ActivityListSummary,
-} from "@/stores/activities-store";
+} from "@/app/activities/_stores/activities-store";
 import type { ActivityPriorityValue } from "@/modules/activities/activities.schemas";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import {
+  ACTIVITY_DATE_TIME_FMT,
+  formatCompactCountdown,
+  getCountdownParts,
+  getUrgencyProgress,
+  pad2,
+} from "@/app/activities/_lib/countdown-utils";
+import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
 
 type TimeWindowFilter = "ALL" | "TODAY" | "NEXT_24H" | "THIS_WEEK" | "OVERDUE";
 
@@ -53,58 +60,6 @@ const PRIORITY_BADGE: Record<
       "border-emerald-600/35 bg-emerald-600/10 text-emerald-700 dark:text-emerald-300",
   },
 };
-
-const DATE_TIME_FMT = new Intl.DateTimeFormat("es-ES", {
-  weekday: "short",
-  day: "2-digit",
-  month: "short",
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12: false,
-});
-
-interface CountdownParts {
-  days: number;
-  hours: number;
-  minutes: number;
-  seconds: number;
-  isOverdue: boolean;
-  diffMs: number;
-}
-
-function getCountdownParts(scheduledIso: string, nowMs: number): CountdownParts {
-  const targetMs = new Date(scheduledIso).getTime();
-  const diffMs = targetMs - nowMs;
-  const isOverdue = diffMs < 0;
-  const absSec = Math.floor(Math.abs(diffMs) / 1000);
-  const days = Math.floor(absSec / 86400);
-  const hours = Math.floor((absSec % 86400) / 3600);
-  const minutes = Math.floor((absSec % 3600) / 60);
-  const seconds = absSec % 60;
-
-  return { days, hours, minutes, seconds, isOverdue, diffMs };
-}
-
-function pad2(n: number): string {
-  return String(n).padStart(2, "0");
-}
-
-function formatCompactCountdown(parts: CountdownParts): string {
-  const prefix = parts.isOverdue ? "Hace " : "";
-  if (parts.days > 0) {
-    return `${prefix}${parts.days}d ${pad2(parts.hours)}h ${pad2(parts.minutes)}m`;
-  }
-  return `${prefix}${pad2(parts.hours)}:${pad2(parts.minutes)}:${pad2(parts.seconds)}`;
-}
-
-function getUrgencyProgress(parts: CountdownParts): number {
-  if (parts.isOverdue) return 1;
-  const twentyFourHoursMs = 24 * 60 * 60 * 1000;
-  if (parts.diffMs >= twentyFourHoursMs) {
-    return 0.14;
-  }
-  return Math.min(1, Math.max(0.14, 1 - parts.diffMs / twentyFourHoursMs));
-}
 
 function RollingDigitBox({
   value,
@@ -678,7 +633,7 @@ export function CountdownBoard({
 
                     <span className="inline-flex items-center gap-1 tabular-nums">
                       <Clock className="h-3.5 w-3.5 shrink-0" />
-                      {DATE_TIME_FMT.format(new Date(heroItem.scheduledAt))}
+                      {ACTIVITY_DATE_TIME_FMT.format(new Date(heroItem.scheduledAt))}
                     </span>
 
                     {heroItem.assignedToName && (
@@ -953,7 +908,7 @@ export function CountdownBoard({
 
                                 <span className="inline-flex items-center gap-1 tabular-nums">
                                   <Clock className="h-3 w-3 shrink-0" />
-                                  {DATE_TIME_FMT.format(
+                                  {ACTIVITY_DATE_TIME_FMT.format(
                                     new Date(item.scheduledAt)
                                   )}
                                 </span>
