@@ -17,10 +17,10 @@
 
 ## Tasks
 
-- [ ] **T1** (`S1`, `S2`) — Route: inline — `prisma/schema/activities.prisma` + `core.prisma` relations + `prisma db push` + `seed.ts`. Commit: pending.
-- [ ] **T2** (`S2`, `S3`) — Route: inline — `/api/v1/activities/*` schemas, service with list/category/assignee guards, route handlers, and `activities.test.ts`. Commit: pending.
-- [ ] **T3** (`S4`) — Route: inline — Reusable `AppShell` navigation + Zustand `activities-store.ts` + mobile-first Spanish `/activities` UI & RHF/Zod dialogs. Commit: pending.
-- [ ] **T4** (`S5`) — Route: inline — `activities.pgerd` & `full-daily-all.pgerd` + full checks + visual QA + independent security verification. Commit: pending.
+- [x] **T1** (`S1`, `S2`) — Route: inline — `prisma/schema/activities.prisma` + `core.prisma` relations + `prisma db push` + `seed.ts`. Commit: `2742c7a`.
+- [x] **T2** (`S2`, `S3`) — Route: inline — `/api/v1/activities/*` schemas, service with list/category/assignee guards, route handlers, and `activities.test.ts`. Commit: `2c164ab` (security revalidation fix: `cf49c39`).
+- [x] **T3** (`S4`) — Route: inline — Reusable `AppShell` navigation + Zustand `activities-store.ts` + mobile-first Spanish `/activities` UI & RHF/Zod dialogs. Commit: `e31c999`.
+- [x] **T4** (`S5`) — Route: inline — `activities.pgerd` & `full-daily-all.pgerd` + full checks + visual QA + independent security verification (PASS). Commit: recorded in T4 commit.
 
 ## Log
 
