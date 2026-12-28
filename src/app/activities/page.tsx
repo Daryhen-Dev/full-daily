@@ -5,13 +5,21 @@ import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import {
   AlertCircle,
+  AlertTriangle,
   Check,
+  CheckCircle2,
+  Circle,
+  CircleDot,
   Clock,
+  Flag,
   FolderPlus,
+  Layers,
   ListTodo,
   Loader2,
   Lock,
+  PlayCircle,
   Plus,
+  RotateCcw,
   Tag,
   Timer,
   User as UserIcon,
@@ -20,11 +28,9 @@ import {
 import {
   useActivitiesStore,
   type ActivityItem,
+  type ActivityListStatusFilter,
 } from "@/stores/activities-store";
-import type {
-  ActivityPriorityValue,
-  ActivityStatusValue,
-} from "@/modules/activities/activities.schemas";
+import type { ActivityPriorityValue } from "@/modules/activities/activities.schemas";
 import { apiRequest } from "@/lib/api/client";
 import { AppShell } from "@/components/layout/app-shell";
 import {
@@ -72,11 +78,16 @@ const PRIORITY_META: Record<
   },
 };
 
-const STATUS_TABS: { value: ActivityStatusValue | "ALL"; label: string }[] = [
-  { value: "ALL", label: "Todas" },
-  { value: "TODO", label: "Pendientes" },
-  { value: "IN_PROGRESS", label: "En progreso" },
-  { value: "DONE", label: "Completadas" },
+const STATUS_TABS: {
+  value: ActivityListStatusFilter;
+  label: string;
+  icon: typeof Layers;
+}[] = [
+  { value: "ALL", label: "Todas", icon: Layers },
+  { value: "OVERDUE", label: "Vencidas", icon: AlertTriangle },
+  { value: "TODO", label: "Pendientes", icon: Circle },
+  { value: "IN_PROGRESS", label: "En progreso", icon: PlayCircle },
+  { value: "DONE", label: "Completadas", icon: CheckCircle2 },
 ];
 
 const DATE_TIME_FORMATTER = new Intl.DateTimeFormat("es-ES", {
@@ -91,6 +102,20 @@ function formatScheduledAt(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
   return DATE_TIME_FORMATTER.format(date);
+}
+
+function formatOverdueElapsed(iso: string, nowMs: number): string {
+  const diffMin = Math.max(
+    1,
+    Math.floor((nowMs - new Date(iso).getTime()) / 60_000)
+  );
+  if (diffMin < 60) return `Hace ${diffMin}m`;
+  const hours = Math.floor(diffMin / 60);
+  const mins = diffMin % 60;
+  if (hours < 24) return mins > 0 ? `Hace ${hours}h ${mins}m` : `Hace ${hours}h`;
+  const days = Math.floor(hours / 24);
+  const remHours = hours % 24;
+  return remHours > 0 ? `Hace ${days}d ${remHours}h` : `Hace ${days}d`;
 }
 
 export default function ActivitiesPage() {
@@ -138,7 +163,7 @@ export default function ActivitiesPage() {
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
-    const timer = window.setInterval(() => setNowMs(Date.now()), 60_000);
+    const timer = window.setInterval(() => setNowMs(Date.now()), 15_000);
     return () => window.clearInterval(timer);
   }, []);
 
@@ -162,7 +187,11 @@ export default function ActivitiesPage() {
   const filteredItems = useMemo(() => {
     return items
       .filter((item) => {
-        if (statusFilter !== "ALL" && item.status !== statusFilter) {
+        const isOverdue =
+          item.status !== "DONE" && new Date(item.scheduledAt).getTime() < nowMs;
+        if (statusFilter === "OVERDUE") {
+          if (!isOverdue) return false;
+        } else if (statusFilter !== "ALL" && item.status !== statusFilter) {
           return false;
         }
         if (priorityFilter !== "ALL" && item.priority !== priorityFilter) {
@@ -177,18 +206,58 @@ export default function ActivitiesPage() {
         const aDone = a.status === "DONE" ? 1 : 0;
         const bDone = b.status === "DONE" ? 1 : 0;
         if (aDone !== bDone) return aDone - bDone;
+        const aOverdue =
+          a.status !== "DONE" && new Date(a.scheduledAt).getTime() < nowMs
+            ? 0
+            : 1;
+        const bOverdue =
+          b.status !== "DONE" && new Date(b.scheduledAt).getTime() < nowMs
+            ? 0
+            : 1;
+        if (aOverdue !== bOverdue) return aOverdue - bOverdue;
         const timeDiff =
           new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime();
         if (timeDiff !== 0) return timeDiff;
         return PRIORITY_META[a.priority].rank - PRIORITY_META[b.priority].rank;
       });
-  }, [items, statusFilter, priorityFilter, categoryFilter]);
+  }, [items, statusFilter, priorityFilter, categoryFilter, nowMs]);
 
-  const pendingCount = useMemo(
-    () => items.filter((i) => i.status !== "DONE").length,
-    [items]
-  );
-  const doneCount = items.length - pendingCount;
+  const statusCounts = useMemo(() => {
+    let overdue = 0;
+    let todo = 0;
+    let inProgress = 0;
+    let done = 0;
+    for (const item of items) {
+      if (item.status === "DONE") {
+        done += 1;
+      } else {
+        if (new Date(item.scheduledAt).getTime() < nowMs) overdue += 1;
+        if (item.status === "TODO") todo += 1;
+        if (item.status === "IN_PROGRESS") inProgress += 1;
+      }
+    }
+    return {
+      ALL: items.length,
+      OVERDUE: overdue,
+      TODO: todo,
+      IN_PROGRESS: inProgress,
+      DONE: done,
+    };
+  }, [items, nowMs]);
+
+  const pendingCount = statusCounts.TODO + statusCounts.IN_PROGRESS;
+  const doneCount = statusCounts.DONE;
+  const overdueCount = statusCounts.OVERDUE;
+  const hasListFilters =
+    statusFilter !== "ALL" ||
+    priorityFilter !== "ALL" ||
+    categoryFilter !== "ALL";
+
+  const resetListFilters = () => {
+    setStatusFilter("ALL");
+    setPriorityFilter("ALL");
+    setCategoryFilter("ALL");
+  };
 
   const openCreateActivity = () => {
     setEditingActivity(null);
@@ -482,9 +551,23 @@ export default function ActivitiesPage() {
             )}
           </div>
           <p className="text-xs text-muted-foreground tabular-nums sm:text-sm">
-            {viewMode === "countdown"
-              ? `${allItems.filter((i) => i.status !== "DONE").length} activas · orden cronológico en tiempo real`
-              : `${pendingCount} pendiente${pendingCount === 1 ? "" : "s"} · ${doneCount} completada${doneCount === 1 ? "" : "s"}`}
+            {viewMode === "countdown" ? (
+              `${allItems.filter((i) => i.status !== "DONE").length} activas · orden cronológico en tiempo real`
+            ) : (
+              <>
+                {pendingCount} pendiente{pendingCount === 1 ? "" : "s"}
+                {overdueCount > 0 && (
+                  <>
+                    {" · "}
+                    <span className="font-medium text-destructive">
+                      {overdueCount} vencida{overdueCount === 1 ? "" : "s"}
+                    </span>
+                  </>
+                )}
+                {" · "}
+                {doneCount} completada{doneCount === 1 ? "" : "s"}
+              </>
+            )}
           </p>
         </div>
 
@@ -612,6 +695,8 @@ export default function ActivitiesPage() {
             items={allItems}
             lists={lists}
             categories={categories}
+            categoryFilter={categoryFilter}
+            onCategoryFilterChange={setCategoryFilter}
             togglingId={togglingId}
             canCreateActivity={canCreateActivity}
             onEditActivity={openEditActivity}
@@ -621,38 +706,75 @@ export default function ActivitiesPage() {
         )
       ) : (
         <>
-      {/* Filter bar */}
+      {/* Structured Filter Panel: Estado vs Prioridad vs Categoría */}
       {activeList && (
-        <div className="mb-5 space-y-3">
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-            {/* Status tabs */}
-            <div className="flex flex-wrap gap-1.5">
-              {STATUS_TABS.map((tab) => {
-                const active = statusFilter === tab.value;
-                return (
-                  <button
-                    key={tab.value}
-                    type="button"
-                    onClick={() => setStatusFilter(tab.value)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-                      active
-                        ? "bg-primary text-primary-foreground shadow-xs"
-                        : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
+        <div className="mb-5 space-y-3.5 rounded-xl border bg-card/70 p-3.5">
+          {/* Group 1: Estado (progreso) + Prioridad */}
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2.5">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground shrink-0">
+                <CircleDot className="h-3.5 w-3.5" />
+                Estado
+              </span>
+              <div className="flex flex-wrap items-center gap-1 rounded-lg border bg-muted/50 p-1">
+                {STATUS_TABS.map((tab) => {
+                  const active = statusFilter === tab.value;
+                  const Icon = tab.icon;
+                  const count = statusCounts[tab.value];
+                  const isOverdueTab = tab.value === "OVERDUE";
+                  return (
+                    <button
+                      key={tab.value}
+                      type="button"
+                      onClick={() => setStatusFilter(tab.value)}
+                      className={`relative inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                        active
+                          ? "text-primary-foreground"
+                          : isOverdueTab && count > 0
+                            ? "text-destructive hover:text-destructive"
+                            : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="list-status-pill"
+                          transition={{
+                            type: "spring",
+                            stiffness: 420,
+                            damping: 32,
+                          }}
+                          className={`absolute inset-0 rounded-md shadow-xs ${
+                            isOverdueTab ? "bg-destructive" : "bg-primary"
+                          }`}
+                        />
+                      )}
+                      <Icon className="relative z-10 h-3.5 w-3.5 shrink-0" />
+                      <span className="relative z-10">{tab.label}</span>
+                      <span
+                        className={`relative z-10 rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${
+                          active
+                            ? "bg-white/20 text-white"
+                            : isOverdueTab && count > 0
+                              ? "bg-destructive/15 text-destructive"
+                              : "bg-background/80 text-muted-foreground"
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* Priority filter */}
-            <div className="flex items-center gap-2">
+            {/* Priority filter + Reset */}
+            <div className="flex flex-wrap items-center gap-2">
               <label
                 htmlFor="filter-priority"
-                className="text-xs text-muted-foreground shrink-0"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground shrink-0"
               >
-                Prioridad:
+                <Flag className="h-3.5 w-3.5" />
+                Prioridad
               </label>
               <select
                 id="filter-priority"
@@ -669,50 +791,95 @@ export default function ActivitiesPage() {
                 <option value="MEDIUM">Media</option>
                 <option value="LOW">Baja</option>
               </select>
+
+              {hasListFilters && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={resetListFilters}
+                  className="h-8 px-2 text-xs text-muted-foreground hover:text-foreground"
+                >
+                  <RotateCcw className="mr-1 h-3.5 w-3.5" />
+                  Limpiar
+                </Button>
+              )}
             </div>
           </div>
 
-          {/* Category filter chips */}
+          {/* Group 2: Categoría (visually separated color-coded tags) */}
           {categories.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setCategoryFilter("ALL")}
-                className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
-                  categoryFilter === "ALL"
-                    ? "border-primary bg-primary/10 text-primary"
-                    : "border-border bg-card text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                Todas las categorías
-              </button>
-              {categories.map((cat) => {
-                const active = categoryFilter === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() =>
-                      setCategoryFilter(active ? "ALL" : cat.id)
-                    }
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
-                      active
-                        ? "border-primary bg-primary/10 text-primary"
-                        : "border-border bg-card text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    <span
-                      className="h-2 w-2 rounded-full"
-                      style={{ backgroundColor: cat.color }}
-                    />
-                    {cat.name}
-                  </button>
-                );
-              })}
+            <div className="flex flex-col gap-1.5 border-t border-border/60 pt-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground shrink-0">
+                <Tag className="h-3.5 w-3.5" />
+                Categoría
+              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setCategoryFilter("ALL")}
+                  className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+                    categoryFilter === "ALL"
+                      ? "border-primary bg-primary/10 text-primary"
+                      : "border-border bg-background text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  Todas
+                </button>
+                {categories.map((cat) => {
+                  const active = categoryFilter === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() =>
+                        setCategoryFilter(active ? "ALL" : cat.id)
+                      }
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+                        active
+                          ? "border-foreground/40 bg-accent text-foreground shadow-xs"
+                          : "border-border bg-background text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      <span
+                        className="h-2 w-2 rounded-full"
+                        style={{ backgroundColor: cat.color }}
+                      />
+                      {cat.name}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>
       )}
+
+      {/* Overdue alert strip when overdue uncompleted items exist */}
+      {activeList &&
+        overdueCount > 0 &&
+        statusFilter !== "OVERDUE" &&
+        statusFilter !== "DONE" && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-destructive/35 bg-destructive/8 px-3.5 py-2.5 text-xs">
+            <div className="flex items-center gap-2 text-destructive font-medium">
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              <span>
+                Tienes {overdueCount} actividad
+                {overdueCount === 1 ? "" : "es"} cuya fecha ya pasó y aún no{" "}
+                {overdueCount === 1 ? "está completada" : "están completadas"}.
+              </span>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setStatusFilter("OVERDUE")}
+              className="h-7 border-destructive/40 bg-background/80 px-2.5 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
+            >
+              Ver vencidas ({overdueCount})
+            </Button>
+          </div>
+        )}
 
       {/* Activity list */}
       {isLoadingItems ? (
@@ -753,9 +920,11 @@ export default function ActivitiesPage() {
             return (
               <div
                 key={item.id}
-                className={`group flex items-start gap-3 rounded-xl border bg-card p-3.5 transition-colors hover:border-primary/40 ${
-                  isDone ? "opacity-70" : ""
-                }`}
+                className={`group flex items-start gap-3 rounded-xl border p-3.5 transition-colors ${
+                  isOverdue
+                    ? "border-destructive/40 bg-destructive/5 hover:border-destructive/60"
+                    : "bg-card hover:border-primary/40"
+                } ${isDone ? "opacity-70" : ""}`}
               >
                 {/* Touch-friendly completion toggle */}
                 <button
@@ -770,7 +939,9 @@ export default function ActivitiesPage() {
                   className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border transition-colors ${
                     isDone
                       ? "border-primary bg-primary text-primary-foreground"
-                      : "border-input bg-background hover:border-primary"
+                      : isOverdue
+                        ? "border-destructive/50 bg-background hover:border-destructive"
+                        : "border-input bg-background hover:border-primary"
                   }`}
                 >
                   {isDone && <Check className="h-3.5 w-3.5" />}
@@ -780,7 +951,7 @@ export default function ActivitiesPage() {
                 <button
                   type="button"
                   onClick={() => openEditActivity(item)}
-                  className="min-w-0 flex-1 text-left space-y-2"
+                  className="min-w-0 flex-1 text-left space-y-2.5"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0 space-y-0.5">
@@ -800,27 +971,56 @@ export default function ActivitiesPage() {
                       )}
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-1.5">
-                      {item.status === "IN_PROGRESS" && (
+                    {/* Top-right: Estado (progreso) + Prioridad (Flag icon) */}
+                    <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                      {isOverdue ? (
                         <Badge
-                          variant="secondary"
-                          className="h-5 px-2 text-[11px] font-medium"
+                          variant="outline"
+                          className="h-5 gap-1 border-destructive/40 bg-destructive/12 px-2 text-[11px] font-medium text-destructive tabular-nums"
                         >
+                          <AlertTriangle className="h-3 w-3" />
+                          Vencida · {formatOverdueElapsed(item.scheduledAt, nowMs)}
+                        </Badge>
+                      ) : item.status === "IN_PROGRESS" ? (
+                        <Badge
+                          variant="outline"
+                          className="h-5 gap-1 border-sky-500/40 bg-sky-500/12 px-2 text-[11px] font-medium text-sky-700 dark:text-sky-300"
+                        >
+                          <PlayCircle className="h-3 w-3" />
                           En progreso
                         </Badge>
+                      ) : item.status === "DONE" ? (
+                        <Badge
+                          variant="outline"
+                          className="h-5 gap-1 border-emerald-600/35 bg-emerald-600/10 px-2 text-[11px] font-medium text-emerald-700 dark:text-emerald-300"
+                        >
+                          <CheckCircle2 className="h-3 w-3" />
+                          Completada
+                        </Badge>
+                      ) : (
+                        <Badge
+                          variant="outline"
+                          className="h-5 gap-1 border-border bg-muted/60 px-2 text-[11px] font-medium text-muted-foreground"
+                        >
+                          <Circle className="h-3 w-3" />
+                          Pendiente
+                        </Badge>
                       )}
+
                       <Badge
                         variant="outline"
-                        className={`h-5 px-2 text-[11px] font-medium ${priorityMeta.badgeClass}`}
+                        className={`h-5 gap-1 px-2 text-[11px] font-medium ${priorityMeta.badgeClass}`}
                       >
+                        <Flag className="h-3 w-3" />
                         {priorityMeta.label}
                       </Badge>
                     </div>
                   </div>
 
-                  {/* Metadata row */}
+                  {/* Metadata row: Categoría chip + Fecha/Hora + Responsable */}
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
-                    <span className="inline-flex items-center gap-1.5 font-medium text-foreground/85">
+                    <span className="inline-flex items-center gap-1.5 rounded-md bg-muted/60 px-2 py-0.5 font-medium text-foreground/90">
+                      <Tag className="h-3 w-3 text-muted-foreground" />
                       <span
                         className="h-2 w-2 rounded-full"
                         style={{ backgroundColor: item.categoryColor }}
@@ -835,7 +1035,6 @@ export default function ActivitiesPage() {
                     >
                       <Clock className="h-3.5 w-3.5 shrink-0" />
                       {formatScheduledAt(item.scheduledAt)}
-                      {isOverdue && " · Vencida"}
                     </span>
 
                     {item.assignedToName && (

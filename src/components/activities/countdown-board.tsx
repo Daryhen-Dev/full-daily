@@ -3,10 +3,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
+  AlertTriangle,
   Clock,
+  Flag,
+  ListTodo,
   Lock,
   Plus,
   RotateCcw,
+  Tag,
   Timer,
   User as UserIcon,
   Users,
@@ -194,6 +198,8 @@ interface CountdownBoardProps {
   items: ActivityItem[];
   lists: ActivityListSummary[];
   categories: ActivityCategorySummary[];
+  categoryFilter: string | "ALL";
+  onCategoryFilterChange: (categoryId: string | "ALL") => void;
   togglingId: string | null;
   canCreateActivity: boolean;
   onEditActivity: (item: ActivityItem) => void;
@@ -205,6 +211,8 @@ export function CountdownBoard({
   items,
   lists,
   categories,
+  categoryFilter,
+  onCategoryFilterChange,
   togglingId,
   canCreateActivity,
   onEditActivity,
@@ -214,7 +222,6 @@ export function CountdownBoard({
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [windowFilter, setWindowFilter] = useState<TimeWindowFilter>("ALL");
   const [listFilter, setListFilter] = useState<string>("ALL");
-  const [categoryFilter, setCategoryFilter] = useState<string>("ALL");
   const [visibilityFilter, setVisibilityFilter] = useState<
     "ALL" | "PRIVATE" | "HOUSEHOLD"
   >("ALL");
@@ -343,10 +350,18 @@ export function CountdownBoard({
     visibilityFilter !== "ALL" ||
     includeDone;
 
+  const overdueTotalCount = useMemo(
+    () =>
+      items.filter(
+        (i) => i.status !== "DONE" && new Date(i.scheduledAt).getTime() < nowMs
+      ).length,
+    [items, nowMs]
+  );
+
   const resetFilters = () => {
     setWindowFilter("ALL");
     setListFilter("ALL");
-    setCategoryFilter("ALL");
+    onCategoryFilterChange("ALL");
     setVisibilityFilter("ALL");
     setIncludeDone(false);
   };
@@ -369,39 +384,64 @@ export function CountdownBoard({
   return (
     <MotionConfig reducedMotion="user">
       <div className="space-y-5">
-        {/* Interactive Filter Bar */}
-        <div className="space-y-3 rounded-xl border bg-card/70 p-3.5">
-          {/* Time window pills with shared-element layoutId */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
-            <div className="flex flex-wrap items-center gap-1.5">
-              {WINDOW_OPTIONS.map((opt) => {
-                const active = windowFilter === opt.value;
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => setWindowFilter(opt.value)}
-                    className={`relative rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-                      active
-                        ? "text-primary-foreground"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="countdown-window-pill"
-                        transition={{
-                          type: "spring",
-                          stiffness: 420,
-                          damping: 32,
-                        }}
-                        className="absolute inset-0 rounded-lg bg-primary shadow-xs"
-                      />
-                    )}
-                    <span className="relative z-10">{opt.label}</span>
-                  </button>
-                );
-              })}
+        {/* Interactive Filter Bar with explicit visual grouping */}
+        <div className="space-y-3.5 rounded-xl border bg-card/70 p-3.5">
+          {/* Group 1: Tiempo (segmented track) */}
+          <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2.5">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground shrink-0">
+                <Clock className="h-3.5 w-3.5" />
+                Tiempo
+              </span>
+              <div className="flex flex-wrap items-center gap-1 rounded-lg border bg-muted/50 p-1">
+                {WINDOW_OPTIONS.map((opt) => {
+                  const active = windowFilter === opt.value;
+                  const isOverdueOpt = opt.value === "OVERDUE";
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setWindowFilter(opt.value)}
+                      className={`relative inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                        active
+                          ? "text-primary-foreground"
+                          : isOverdueOpt && overdueTotalCount > 0
+                            ? "text-destructive hover:text-destructive"
+                            : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="countdown-window-pill"
+                          transition={{
+                            type: "spring",
+                            stiffness: 420,
+                            damping: 32,
+                          }}
+                          className={`absolute inset-0 rounded-md shadow-xs ${
+                            isOverdueOpt ? "bg-destructive" : "bg-primary"
+                          }`}
+                        />
+                      )}
+                      {isOverdueOpt && (
+                        <AlertTriangle className="relative z-10 h-3.5 w-3.5" />
+                      )}
+                      <span className="relative z-10">{opt.label}</span>
+                      {isOverdueOpt && overdueTotalCount > 0 && (
+                        <span
+                          className={`relative z-10 rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${
+                            active
+                              ? "bg-white/20 text-white"
+                              : "bg-destructive/15 text-destructive"
+                          }`}
+                        >
+                          {overdueTotalCount}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {hasActiveFilters && (
@@ -410,7 +450,7 @@ export function CountdownBoard({
                 variant="ghost"
                 size="sm"
                 onClick={resetFilters}
-                className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
+                className="h-8 self-start px-2.5 text-xs text-muted-foreground hover:text-foreground lg:self-auto"
               >
                 <RotateCcw className="mr-1 h-3.5 w-3.5" />
                 Limpiar filtros
@@ -418,87 +458,101 @@ export function CountdownBoard({
             )}
           </div>
 
-          {/* Secondary filters: List, Visibility, Include Done */}
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              aria-label="Filtrar por lista"
-              value={listFilter}
-              onChange={(e) => setListFilter(e.target.value)}
-              className="h-8 rounded-md border border-input bg-background px-2.5 text-xs shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <option value="ALL">Todas las listas</option>
-              {lists.map((list) => (
-                <option key={list.id} value={list.id}>
-                  {list.name}
-                </option>
-              ))}
-            </select>
+          {/* Group 2: Alcance (Lista, Visibilidad, Completadas) */}
+          <div className="flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground shrink-0">
+              <ListTodo className="h-3.5 w-3.5" />
+              Alcance
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                aria-label="Filtrar por lista"
+                value={listFilter}
+                onChange={(e) => setListFilter(e.target.value)}
+                className="h-8 rounded-md border border-input bg-background px-2.5 text-xs shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <option value="ALL">Todas las listas</option>
+                {lists.map((list) => (
+                  <option key={list.id} value={list.id}>
+                    {list.name}
+                  </option>
+                ))}
+              </select>
 
-            <select
-              aria-label="Filtrar por visibilidad"
-              value={visibilityFilter}
-              onChange={(e) =>
-                setVisibilityFilter(
-                  e.target.value as "ALL" | "PRIVATE" | "HOUSEHOLD"
-                )
-              }
-              className="h-8 rounded-md border border-input bg-background px-2.5 text-xs shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <option value="ALL">Privadas y familia</option>
-              <option value="PRIVATE">Solo privadas</option>
-              <option value="HOUSEHOLD">Solo familia</option>
-            </select>
+              <select
+                aria-label="Filtrar por visibilidad"
+                value={visibilityFilter}
+                onChange={(e) =>
+                  setVisibilityFilter(
+                    e.target.value as "ALL" | "PRIVATE" | "HOUSEHOLD"
+                  )
+                }
+                className="h-8 rounded-md border border-input bg-background px-2.5 text-xs shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <option value="ALL">Privadas y familia</option>
+                <option value="PRIVATE">Solo privadas</option>
+                <option value="HOUSEHOLD">Solo familia</option>
+              </select>
 
-            <button
-              type="button"
-              onClick={() => setIncludeDone((prev) => !prev)}
-              aria-pressed={includeDone}
-              className={`h-8 rounded-md border px-2.5 text-xs font-medium transition-colors ${
-                includeDone
-                  ? "border-primary bg-primary/10 text-primary"
-                  : "border-input bg-background text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {includeDone ? "Mostrando completadas" : "Incluir completadas"}
-            </button>
-          </div>
-
-          {/* Category chips */}
-          {categories.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => setCategoryFilter("ALL")}
-                className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
-                  categoryFilter === "ALL"
+                onClick={() => setIncludeDone((prev) => !prev)}
+                aria-pressed={includeDone}
+                className={`h-8 rounded-md border px-2.5 text-xs font-medium transition-colors ${
+                  includeDone
                     ? "border-primary bg-primary/10 text-primary"
-                    : "border-border bg-background text-muted-foreground hover:text-foreground"
+                    : "border-input bg-background text-muted-foreground hover:text-foreground"
                 }`}
               >
-                Todas las categorías
+                {includeDone ? "Mostrando completadas" : "Incluir completadas"}
               </button>
-              {categories.map((cat) => {
-                const active = categoryFilter === cat.id;
-                return (
-                  <motion.button
-                    key={cat.id}
-                    type="button"
-                    whileTap={{ scale: 0.94 }}
-                    onClick={() => setCategoryFilter(active ? "ALL" : cat.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
-                      active
-                        ? "border-primary bg-primary/10 text-primary"
-                        : "border-border bg-background text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    <span
-                      className="h-2 w-2 rounded-full"
-                      style={{ backgroundColor: cat.color }}
-                    />
-                    {cat.name}
-                  </motion.button>
-                );
-              })}
+            </div>
+          </div>
+
+          {/* Group 3: Categorías (visually separated tag pills) */}
+          {categories.length > 0 && (
+            <div className="flex flex-col gap-1.5 border-t border-border/60 pt-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground shrink-0">
+                <Tag className="h-3.5 w-3.5" />
+                Categoría
+              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => onCategoryFilterChange("ALL")}
+                  className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+                    categoryFilter === "ALL"
+                      ? "border-primary bg-primary/10 text-primary"
+                      : "border-border bg-background text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  Todas
+                </button>
+                {categories.map((cat) => {
+                  const active = categoryFilter === cat.id;
+                  return (
+                    <motion.button
+                      key={cat.id}
+                      type="button"
+                      whileTap={{ scale: 0.94 }}
+                      onClick={() =>
+                        onCategoryFilterChange(active ? "ALL" : cat.id)
+                      }
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+                        active
+                          ? "border-foreground/40 bg-accent text-foreground shadow-xs"
+                          : "border-border bg-background text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      <span
+                        className="h-2 w-2 rounded-full"
+                        style={{ backgroundColor: cat.color }}
+                      />
+                      {cat.name}
+                    </motion.button>
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>
@@ -564,8 +618,9 @@ export function CountdownBoard({
                     </span>
                     <Badge
                       variant="outline"
-                      className={`h-5 px-2 text-[11px] font-medium ${PRIORITY_BADGE[heroItem.priority].className}`}
+                      className={`h-5 gap-1 px-2 text-[11px] font-medium ${PRIORITY_BADGE[heroItem.priority].className}`}
                     >
+                      <Flag className="h-3 w-3" />
                       {PRIORITY_BADGE[heroItem.priority].label}
                     </Badge>
                   </div>
@@ -594,9 +649,10 @@ export function CountdownBoard({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-xs text-muted-foreground">
-                    <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                    <span className="inline-flex items-center gap-1.5 rounded-md bg-muted/60 px-2 py-0.5 font-medium text-foreground">
+                      <Tag className="h-3 w-3 text-muted-foreground" />
                       <span
-                        className="h-2.5 w-2.5 rounded-full"
+                        className="h-2 w-2 rounded-full"
                         style={{ backgroundColor: heroItem.categoryColor }}
                       />
                       {heroItem.categoryName}
@@ -863,8 +919,9 @@ export function CountdownBoard({
                                   )}
                                   <Badge
                                     variant="outline"
-                                    className={`h-6 px-2 text-[11px] font-medium ${priorityMeta.className}`}
+                                    className={`h-6 gap-1 px-2 text-[11px] font-medium ${priorityMeta.className}`}
                                   >
+                                    <Flag className="h-3 w-3" />
                                     {priorityMeta.label}
                                   </Badge>
                                 </div>
@@ -872,7 +929,8 @@ export function CountdownBoard({
 
                               {/* Metadata row */}
                               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                                <span className="inline-flex items-center gap-1.5 font-medium text-foreground/85">
+                                <span className="inline-flex items-center gap-1.5 rounded-md bg-muted/60 px-2 py-0.5 font-medium text-foreground/90">
+                                  <Tag className="h-3 w-3 text-muted-foreground" />
                                   <span
                                     className="h-2 w-2 rounded-full"
                                     style={{

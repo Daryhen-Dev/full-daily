@@ -60,6 +60,8 @@ export interface ActivityItem {
   updatedAt: string;
 }
 
+export type ActivityListStatusFilter = ActivityStatusValue | "ALL" | "OVERDUE";
+
 interface ActivitiesState {
   user: SessionUser | null;
   households: HouseholdSummary[];
@@ -68,7 +70,7 @@ interface ActivitiesState {
   selectedListId: string | null;
   items: ActivityItem[];
   allItems: ActivityItem[];
-  statusFilter: ActivityStatusValue | "ALL";
+  statusFilter: ActivityListStatusFilter;
   priorityFilter: ActivityPriorityValue | "ALL";
   categoryFilter: string | "ALL";
   isInitializing: boolean;
@@ -80,7 +82,7 @@ interface ActivitiesState {
   selectList: (listId: string) => Promise<void>;
   fetchItems: (listId?: string) => Promise<void>;
   fetchAllItems: () => Promise<void>;
-  setStatusFilter: (status: ActivityStatusValue | "ALL") => void;
+  setStatusFilter: (status: ActivityListStatusFilter) => void;
   setPriorityFilter: (priority: ActivityPriorityValue | "ALL") => void;
   setCategoryFilter: (categoryId: string | "ALL") => void;
   createList: (input: CreateActivityListInput) => Promise<ActivityListSummary>;
