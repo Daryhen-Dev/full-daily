@@ -1,0 +1,54 @@
+import { NextRequest } from "next/server";
+import { BadRequestError, handleApiError } from "@/lib/api/errors";
+import { ok } from "@/lib/api/response";
+import { authenticateRequest } from "@/lib/auth/session";
+import {
+  createMealEntrySchema,
+  isoDateSchema,
+} from "@/modules/meals/meals.schemas";
+import {
+  createMealEntry,
+  listWeekMealEntries,
+} from "@/modules/meals/meals.service";
+import { getMondayIsoDate } from "@/modules/meals/week-utils";
+
+export async function GET(
+  request: NextRequest,
+  context: { params: Promise<{ calendarId: string }> }
+) {
+  try {
+    const auth = await authenticateRequest(request);
+    const { calendarId } = await context.params;
+    const rawWeekStart = request.nextUrl.searchParams.get("weekStart");
+
+    let weekStart = getMondayIsoDate();
+    if (rawWeekStart) {
+      const parsed = isoDateSchema.safeParse(rawWeekStart);
+      if (!parsed.success) {
+        throw new BadRequestError("weekStart must be a valid YYYY-MM-DD date");
+      }
+      weekStart = parsed.data;
+    }
+
+    const entries = await listWeekMealEntries(auth.sub, calendarId, weekStart);
+    return ok({ weekStart, entries }, 200);
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+
+export async function POST(
+  request: NextRequest,
+  context: { params: Promise<{ calendarId: string }> }
+) {
+  try {
+    const auth = await authenticateRequest(request);
+    const { calendarId } = await context.params;
+    const body = await request.json();
+    const input = createMealEntrySchema.parse(body);
+    const entry = await createMealEntry(auth.sub, calendarId, input);
+    return ok(entry, 201);
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
