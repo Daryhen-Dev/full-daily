@@ -36,12 +36,13 @@ services:
     volumes:
       - full_daily_pgadmin_data:/var/lib/pgadmin
       - ./docker/pgadmin/servers.json:/pgadmin4/servers.json:ro
-    entrypoint: >
-      /bin/sh -c "
-      printf 'postgres:5432:*:%s:%s\n' \"$$PG_USER\" \"$$PG_PASSWORD\" > /var/lib/pgadmin/.pgpass &&
-      chmod 600 /var/lib/pgadmin/.pgpass &&
-      exec /entrypoint.sh
-      "
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        echo "postgres:5432:*:$${PG_USER}:$${PG_PASSWORD}" > /var/lib/pgadmin/.pgpass
+        chmod 600 /var/lib/pgadmin/.pgpass
+        exec /entrypoint.sh
 
 volumes:
   full_daily_pgdata:
