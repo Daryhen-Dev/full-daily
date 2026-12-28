@@ -20,10 +20,12 @@
 - [x] **T1** (`S1`, `S2`) — Route: inline — `prisma/schema/activities.prisma` + `core.prisma` relations + `prisma db push` + `seed.ts`. Commit: `2742c7a`.
 - [x] **T2** (`S2`, `S3`) — Route: inline — `/api/v1/activities/*` schemas, service with list/category/assignee guards, route handlers, and `activities.test.ts`. Commit: `2c164ab` (security revalidation fix: `cf49c39`).
 - [x] **T3** (`S4`) — Route: inline — Reusable `AppShell` navigation + Zustand `activities-store.ts` + mobile-first Spanish `/activities` UI & RHF/Zod dialogs. Commit: `e31c999`.
-- [x] **T4** (`S5`) — Route: inline — `activities.pgerd` & `full-daily-all.pgerd` + full checks + visual QA + independent security verification (PASS). Commit: recorded in T4 commit.
+- [x] **T4** (`S5`) — Route: inline — `activities.pgerd` & `full-daily-all.pgerd` + full checks + visual QA + independent security verification (PASS). Commit: `9b9c6cb`.
+- [x] **T5** (`S4`, `S3`) — Route: inline — Animated live countdown board (`Cronómetro` default view with `motion`, rolling digits, radial sweep, strict chronological order, filters) + unified `GET /api/v1/activities/items` API + security verification (PASS). Commit: recorded in T5 commit.
 
 ## Log
 
 - **L1 (2026-12-28)**: "hacer cual crees que seria el mas sencillo de implementar y cual seria el plan"
 - **L2 (2026-12-28)**: "Las actividades tocaria categorizar, por ejemplo, ejercicio, tareas y otras cosas... por cierto es buena idea haer migraciones? o creamos la tablas con sql puro y cuando este casi terminado el sistema pasamos a migraciones, porque ahora estamos en las fases iniciales y llenarme de migraciones no me agrada mucho esa idea"
 - **L3 (2026-12-28)**: "vamos con tu recomendación pero tu siempre vas hacer los comandos de prisma. Las activiades con List_id y category_id no son opcionales. Debemos tener 3 tipos de prioridades, fecha y hora debe sern tambien obligatorias"
+- **L4 (2026-12-28)**: "me gusta, pero debemos hacerlo mas dinamico, tendriamos que tener una pantalla para mostrar las actividades que van a ocurrir como un cronometro desendente. Todas las actividades sin orden de prioridad y con filtros, que sea animado, con mucha animación. Se entiende lo que te digo?" -> "si me gusta. hagamoslo"

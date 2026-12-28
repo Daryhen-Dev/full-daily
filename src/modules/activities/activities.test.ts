@@ -13,6 +13,7 @@ import {
   createActivityList,
   deleteActivity,
   listActivitiesInList,
+  listAllUserActivities,
   listUserActivityLists,
   updateActivity,
 } from "@/modules/activities/activities.service";
@@ -236,5 +237,58 @@ describe("activities authorization & lifecycle", () => {
 
     const deleted = await deleteActivity(memberId, created.id);
     expect(deleted.deleted).toBe(true);
+  });
+
+  it("lists all accessible activities strictly chronologically without priority ordering and isolates private lists", async () => {
+    const cat = await createActivityCategory(ownerId, {
+      name: "Cronometro",
+      color: "#1D6FA5",
+      visibility: "HOUSEHOLD",
+      householdId,
+    });
+    const privateList = await createActivityList(ownerId, {
+      name: "Solo Owner",
+      color: "#82388F",
+      visibility: "PRIVATE",
+      householdId: null,
+    });
+    const sharedList = await createActivityList(ownerId, {
+      name: "Familia Crono",
+      color: "#26734D",
+      visibility: "HOUSEHOLD",
+      householdId,
+    });
+
+    const earlierLow = await createActivity(ownerId, sharedList.id, {
+      categoryId: cat.id,
+      title: "Actividad cercana baja prioridad",
+      priority: "LOW",
+      scheduledAt: "2026-12-29T08:00:00.000Z",
+      status: "TODO",
+    });
+    const laterHigh = await createActivity(ownerId, privateList.id, {
+      categoryId: cat.id,
+      title: "Actividad lejana alta prioridad",
+      priority: "HIGH",
+      scheduledAt: "2026-12-29T18:00:00.000Z",
+      status: "TODO",
+    });
+
+    const ownerAll = await listAllUserActivities(ownerId, {
+      categoryId: cat.id,
+    });
+    expect(ownerAll.map((a) => a.id)).toEqual([earlierLow.id, laterHigh.id]);
+    expect(ownerAll[0].listName).toBe("Familia Crono");
+    expect(ownerAll[1].listName).toBe("Solo Owner");
+
+    const memberAll = await listAllUserActivities(memberId, {
+      categoryId: cat.id,
+    });
+    expect(memberAll.map((a) => a.id)).toEqual([earlierLow.id]);
+
+    const outsiderAll = await listAllUserActivities(outsiderId, {
+      categoryId: cat.id,
+    });
+    expect(outsiderAll).toEqual([]);
   });
 });

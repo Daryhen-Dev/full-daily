@@ -316,10 +316,25 @@ function serializeActivity(item: {
   updatedAt: Date;
   category: { id: string; name: string; color: string };
   assignedTo: { id: string; displayName: string } | null;
+  list?: {
+    id: string;
+    name: string;
+    color: string;
+    visibility: string;
+    household: { name: string } | null;
+  };
 }) {
   return {
     id: item.id,
     listId: item.listId,
+    ...(item.list
+      ? {
+          listName: item.list.name,
+          listColor: item.list.color,
+          listVisibility: item.list.visibility as "PRIVATE" | "HOUSEHOLD",
+          householdName: item.list.household?.name ?? null,
+        }
+      : {}),
     categoryId: item.categoryId,
     categoryName: item.category.name,
     categoryColor: item.category.color,
@@ -335,6 +350,60 @@ function serializeActivity(item: {
     createdAt: item.createdAt.toISOString(),
     updatedAt: item.updatedAt.toISOString(),
   };
+}
+
+export async function listAllUserActivities(
+  userId: string,
+  filters?: {
+    listId?: string;
+    categoryId?: string;
+    status?: ActivityStatusValue;
+    visibility?: "PRIVATE" | "HOUSEHOLD";
+  }
+) {
+  const memberships = await prisma.householdMember.findMany({
+    where: { userId },
+    select: { householdId: true },
+  });
+  const householdIds = memberships.map((m) => m.householdId);
+
+  const items = await prisma.activity.findMany({
+    where: {
+      ...(filters?.listId ? { listId: filters.listId } : {}),
+      ...(filters?.categoryId ? { categoryId: filters.categoryId } : {}),
+      ...(filters?.status ? { status: filters.status } : {}),
+      list: {
+        ...(filters?.visibility ? { visibility: filters.visibility } : {}),
+        OR: [
+          { ownerUserId: userId },
+          ...(householdIds.length > 0
+            ? [
+                {
+                  visibility: "HOUSEHOLD" as const,
+                  householdId: { in: householdIds },
+                },
+              ]
+            : []),
+        ],
+      },
+    },
+    include: {
+      category: { select: { id: true, name: true, color: true } },
+      assignedTo: { select: { id: true, displayName: true } },
+      list: {
+        select: {
+          id: true,
+          name: true,
+          color: true,
+          visibility: true,
+          household: { select: { name: true } },
+        },
+      },
+    },
+    orderBy: [{ scheduledAt: "asc" }],
+  });
+
+  return items.map(serializeActivity);
 }
 
 export async function listActivitiesInList(

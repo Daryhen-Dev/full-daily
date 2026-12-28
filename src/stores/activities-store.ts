@@ -40,6 +40,10 @@ export interface ActivityCategorySummary {
 export interface ActivityItem {
   id: string;
   listId: string;
+  listName?: string;
+  listColor?: string;
+  listVisibility?: "PRIVATE" | "HOUSEHOLD";
+  householdName?: string | null;
   categoryId: string;
   categoryName: string;
   categoryColor: string;
@@ -63,16 +67,19 @@ interface ActivitiesState {
   categories: ActivityCategorySummary[];
   selectedListId: string | null;
   items: ActivityItem[];
+  allItems: ActivityItem[];
   statusFilter: ActivityStatusValue | "ALL";
   priorityFilter: ActivityPriorityValue | "ALL";
   categoryFilter: string | "ALL";
   isInitializing: boolean;
   isLoadingItems: boolean;
+  isLoadingAllItems: boolean;
   error: string | null;
 
   loadSessionAndData: () => Promise<boolean>;
   selectList: (listId: string) => Promise<void>;
   fetchItems: (listId?: string) => Promise<void>;
+  fetchAllItems: () => Promise<void>;
   setStatusFilter: (status: ActivityStatusValue | "ALL") => void;
   setPriorityFilter: (priority: ActivityPriorityValue | "ALL") => void;
   setCategoryFilter: (categoryId: string | "ALL") => void;
@@ -100,22 +107,25 @@ export const useActivitiesStore = create<ActivitiesState>((set, get) => ({
   categories: [],
   selectedListId: null,
   items: [],
+  allItems: [],
   statusFilter: "ALL",
   priorityFilter: "ALL",
   categoryFilter: "ALL",
   isInitializing: true,
   isLoadingItems: false,
+  isLoadingAllItems: false,
   error: null,
 
   loadSessionAndData: async () => {
     set({ isInitializing: true, error: null });
     try {
-      const [profile, lists, categories] = await Promise.all([
+      const [profile, lists, categories, allItems] = await Promise.all([
         apiRequest<{ user: SessionUser; households: HouseholdSummary[] }>(
           "/api/v1/auth/me"
         ),
         apiRequest<ActivityListSummary[]>("/api/v1/activities/lists"),
         apiRequest<ActivityCategorySummary[]>("/api/v1/activities/categories"),
+        apiRequest<ActivityItem[]>("/api/v1/activities/items"),
       ]);
 
       const currentSelected = get().selectedListId;
@@ -127,6 +137,7 @@ export const useActivitiesStore = create<ActivitiesState>((set, get) => ({
         households: profile.households,
         lists,
         categories,
+        allItems,
         selectedListId: nextSelected,
         isInitializing: false,
       });
@@ -146,6 +157,7 @@ export const useActivitiesStore = create<ActivitiesState>((set, get) => ({
           categories: [],
           selectedListId: null,
           items: [],
+          allItems: [],
           isInitializing: false,
         });
         return false;
@@ -180,6 +192,24 @@ export const useActivitiesStore = create<ActivitiesState>((set, get) => ({
             ? err.message
             : "No se pudieron cargar las actividades",
         isLoadingItems: false,
+      });
+    }
+  },
+
+  fetchAllItems: async () => {
+    set({ isLoadingAllItems: true, error: null });
+    try {
+      const allItems = await apiRequest<ActivityItem[]>(
+        "/api/v1/activities/items"
+      );
+      set({ allItems, isLoadingAllItems: false });
+    } catch (err) {
+      set({
+        error:
+          err instanceof Error
+            ? err.message
+            : "No se pudieron cargar las actividades",
+        isLoadingAllItems: false,
       });
     }
   },
@@ -237,7 +267,7 @@ export const useActivitiesStore = create<ActivitiesState>((set, get) => ({
     if (get().selectedListId !== listId) {
       set({ selectedListId: listId });
     }
-    await get().fetchItems(listId);
+    await Promise.all([get().fetchItems(listId), get().fetchAllItems()]);
     return created;
   },
 
@@ -249,7 +279,10 @@ export const useActivitiesStore = create<ActivitiesState>((set, get) => ({
         body: JSON.stringify(input),
       }
     );
-    await get().fetchItems(get().selectedListId ?? undefined);
+    await Promise.all([
+      get().fetchItems(get().selectedListId ?? undefined),
+      get().fetchAllItems(),
+    ]);
     return updated;
   },
 
@@ -266,6 +299,7 @@ export const useActivitiesStore = create<ActivitiesState>((set, get) => ({
     );
     set((state) => ({
       items: state.items.filter((i) => i.id !== activityId),
+      allItems: state.allItems.filter((i) => i.id !== activityId),
     }));
   },
 
@@ -278,6 +312,7 @@ export const useActivitiesStore = create<ActivitiesState>((set, get) => ({
       categories: [],
       selectedListId: null,
       items: [],
+      allItems: [],
     });
   },
 }));

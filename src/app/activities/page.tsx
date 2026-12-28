@@ -2,15 +2,18 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { motion } from "motion/react";
 import {
   AlertCircle,
   Check,
   Clock,
   FolderPlus,
+  ListTodo,
   Loader2,
   Lock,
   Plus,
   Tag,
+  Timer,
   User as UserIcon,
   Users,
 } from "lucide-react";
@@ -30,6 +33,7 @@ import {
 } from "@/components/activities/activity-dialog";
 import { CreateActivityListDialog } from "@/components/activities/create-list-dialog";
 import { CreateCategoryDialog } from "@/components/activities/create-category-dialog";
+import { CountdownBoard } from "@/components/activities/countdown-board";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -98,11 +102,13 @@ export default function ActivitiesPage() {
     categories,
     selectedListId,
     items,
+    allItems,
     statusFilter,
     priorityFilter,
     categoryFilter,
     isInitializing,
     isLoadingItems,
+    isLoadingAllItems,
     error,
     loadSessionAndData,
     selectList,
@@ -118,6 +124,7 @@ export default function ActivitiesPage() {
     logout,
   } = useActivitiesStore();
 
+  const [viewMode, setViewMode] = useState<"countdown" | "lists">("countdown");
   const [activityDialogOpen, setActivityDialogOpen] = useState(false);
   const [editingActivity, setEditingActivity] = useState<ActivityItem | null>(
     null
@@ -273,9 +280,18 @@ export default function ActivitiesPage() {
     <AppShell
       activeModule="activities"
       user={user}
-      mobileTitle={activeList?.name ?? "Actividades"}
+      mobileTitle={
+        viewMode === "countdown"
+          ? "Cronómetro en vivo"
+          : (activeList?.name ?? "Actividades")
+      }
       mobileSubtitle={
-        activeList ? (
+        viewMode === "countdown" ? (
+          <>
+            <Timer className="h-3 w-3 shrink-0" />
+            <span>Todas las actividades</span>
+          </>
+        ) : activeList ? (
           activeList.visibility === "HOUSEHOLD" ? (
             <>
               <Users className="h-3 w-3 shrink-0" />
@@ -318,6 +334,7 @@ export default function ActivitiesPage() {
                       key={list.id}
                       type="button"
                       onClick={() => {
+                        setViewMode("lists");
                         selectList(list.id);
                         closeMobileDrawer();
                       }}
@@ -437,16 +454,18 @@ export default function ActivitiesPage() {
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            {activeList && (
+            {viewMode === "lists" && activeList && (
               <span
                 className="h-3 w-3 shrink-0 rounded-full"
                 style={{ backgroundColor: activeList.color }}
               />
             )}
             <h1 className="truncate text-xl font-semibold tracking-tight sm:text-2xl">
-              {activeList?.name ?? "Actividades"}
+              {viewMode === "countdown"
+                ? "Actividades en vivo"
+                : (activeList?.name ?? "Actividades")}
             </h1>
-            {activeList && (
+            {viewMode === "lists" && activeList && (
               <Badge variant="secondary" className="gap-1 font-normal">
                 {activeList.visibility === "HOUSEHOLD" ? (
                   <>
@@ -463,12 +482,63 @@ export default function ActivitiesPage() {
             )}
           </div>
           <p className="text-xs text-muted-foreground tabular-nums sm:text-sm">
-            {pendingCount} pendiente{pendingCount === 1 ? "" : "s"} ·{" "}
-            {doneCount} completada{doneCount === 1 ? "" : "s"}
+            {viewMode === "countdown"
+              ? `${allItems.filter((i) => i.status !== "DONE").length} activas · orden cronológico en tiempo real`
+              : `${pendingCount} pendiente${pendingCount === 1 ? "" : "s"} · ${doneCount} completada${doneCount === 1 ? "" : "s"}`}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {/* Animated view switcher */}
+          <div
+            role="tablist"
+            aria-label="Modo de vista de actividades"
+            className="inline-flex items-center rounded-lg border bg-muted/50 p-1"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === "countdown"}
+              onClick={() => setViewMode("countdown")}
+              className={`relative inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                viewMode === "countdown"
+                  ? "text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {viewMode === "countdown" && (
+                <motion.span
+                  layoutId="activities-view-pill"
+                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 rounded-md bg-primary shadow-xs"
+                />
+              )}
+              <Timer className="relative z-10 h-3.5 w-3.5" />
+              <span className="relative z-10">Cronómetro</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === "lists"}
+              onClick={() => setViewMode("lists")}
+              className={`relative inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                viewMode === "lists"
+                  ? "text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {viewMode === "lists" && (
+                <motion.span
+                  layoutId="activities-view-pill"
+                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 rounded-md bg-primary shadow-xs"
+                />
+              )}
+              <ListTodo className="relative z-10 h-3.5 w-3.5" />
+              <span className="relative z-10">Por listas</span>
+            </button>
+          </div>
+
           <Button
             type="button"
             variant="outline"
@@ -529,6 +599,28 @@ export default function ActivitiesPage() {
         </div>
       )}
 
+      {/* Main view: Live Countdown OR Per-list view */}
+      {viewMode === "countdown" ? (
+        isLoadingAllItems ? (
+          <div className="space-y-3">
+            <Skeleton className="h-44 w-full rounded-2xl" />
+            <Skeleton className="h-20 w-full rounded-xl" />
+            <Skeleton className="h-20 w-full rounded-xl" />
+          </div>
+        ) : (
+          <CountdownBoard
+            items={allItems}
+            lists={lists}
+            categories={categories}
+            togglingId={togglingId}
+            canCreateActivity={canCreateActivity}
+            onEditActivity={openEditActivity}
+            onToggleDone={handleToggleDone}
+            onCreateActivity={openCreateActivity}
+          />
+        )
+      ) : (
+        <>
       {/* Filter bar */}
       {activeList && (
         <div className="mb-5 space-y-3">
@@ -758,6 +850,8 @@ export default function ActivitiesPage() {
             );
           })}
         </div>
+      )}
+        </>
       )}
 
       {/* Dialogs */}
