@@ -101,6 +101,19 @@ describe("core auth & household service", () => {
     // Reusing rotated token must fail
     await expect(refreshUserSession(oldToken)).rejects.toThrow();
 
+    // Concurrent refresh attempts with the same token must allow only one winner
+    const concurrent = await Promise.allSettled([
+      refreshUserSession(latestRefreshToken, "Device A"),
+      refreshUserSession(latestRefreshToken, "Device B"),
+    ]);
+    const fulfilled = concurrent.filter((r) => r.status === "fulfilled");
+    const rejected = concurrent.filter((r) => r.status === "rejected");
+    expect(fulfilled).toHaveLength(1);
+    expect(rejected).toHaveLength(1);
+    if (fulfilled[0]?.status === "fulfilled") {
+      latestRefreshToken = fulfilled[0].value.refreshToken;
+    }
+
     // Logout revokes current token
     await logoutUserSession(latestRefreshToken);
     await expect(refreshUserSession(latestRefreshToken)).rejects.toThrow();

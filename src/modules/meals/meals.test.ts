@@ -221,4 +221,38 @@ describe("meals authorization & weekly calendar CRUD", () => {
     const deleted = await deleteMealEntry(familyMemberId, created.id);
     expect(deleted.deleted).toBe(true);
   });
+
+  it("blocks cross-tenant private recipeId attachment on meal entries", async () => {
+    const privateRecipe = await prisma.recipe.create({
+      data: {
+        ownerUserId: outsiderId,
+        visibility: "PRIVATE",
+        title: "Outsider Secret Sauce",
+      },
+    });
+
+    const ownerCal = await createMealCalendar(ownerId, {
+      name: "Owner Recipe Check Calendar",
+      visibility: "PRIVATE",
+      householdId: null,
+    });
+
+    await expect(
+      createMealEntry(ownerId, ownerCal.id, {
+        date: "2026-12-30",
+        mealType: "DINNER",
+        recipeId: privateRecipe.id,
+      })
+    ).rejects.toThrow("do not have access to this recipe");
+
+    await expect(
+      createMealEntry(ownerId, ownerCal.id, {
+        date: "2026-12-30",
+        mealType: "DINNER",
+        recipeId: crypto.randomUUID(),
+      })
+    ).rejects.toThrow("Recipe not found");
+
+    await prisma.recipe.delete({ where: { id: privateRecipe.id } });
+  });
 });

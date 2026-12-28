@@ -77,6 +77,18 @@ export function handleApiError(error: unknown): NextResponse {
     );
   }
 
+  if (error instanceof SyntaxError) {
+    return NextResponse.json(
+      {
+        error: {
+          code: "BAD_REQUEST",
+          message: "Invalid JSON request body",
+        },
+      },
+      { status: 400 }
+    );
+  }
+
   console.error("[API Error]", error);
   return NextResponse.json(
     {

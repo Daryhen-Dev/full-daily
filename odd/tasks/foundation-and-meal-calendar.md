@@ -22,7 +22,7 @@
 - [x] **T1** (`S1`, `S2`) — Route: inline — Project scaffold (Next.js + Bun + shadcn/ui), Docker (`postgres` + `chartdb`), Prisma multi-schema (`core`, `meals`), seed, `/api/v1/health`, `docs/database-diagrams.md`. Commit: `bc676ae`. Risk: none (dev infrastructure/bootstrap).
 - [x] **T2** (`S3`, `S4`) — Route: inline — Decoupled `core` Auth (Web cookies + Android Bearer JWT/refresh tokens) & Households API (`/api/v1/auth/*`, `/api/v1/households/*`) + tests. Commit: `47b657c`. Risk: item 2 (authentication, JWT/refresh token rotation, household membership guards).
 - [x] **T3** (`S3`, `S4`, `S5`) — Route: inline — Weekly Meal Calendar API (`/api/v1/meals/*`) with Private vs Household authorization + tests. Commit: `17591cd`. Risk: item 2 (private vs household meal calendar authorization).
-- [x] **T4** (`S1`, `S5`, `S6`) — Route: inline — Auth pages (`/login`, `/register`) & Weekly Meal Calendar UI (`/meals`) with Zustand + RHF + Zod + shadcn/ui + API hardening + end-to-end verification (`bun test` 10/10, `tsc`, `eslint`, `next build`, live smoke check on `:3005`, ChartDB HTTP 200 on `:8085`). Commit: pending-head. Risk: item 2 (JWT prod secret guard & UUID param validation).
+- [x] **T4** (`S1`, `S5`, `S6`) — Route: inline — Auth pages (`/login`, `/register`) & Weekly Meal Calendar UI (`/meals`) with Zustand + RHF + Zod + shadcn/ui + API hardening + end-to-end verification (`bun test` 11/11, `tsc`, `eslint`, `next build`, live smoke check on `:3005`, ChartDB HTTP 200 on `:8085`). Commit: `96211a9` + security fix commit. Risk: item 2 (independent security verifier passed after fixing `recipeId` cross-tenant check, atomic refresh rotation, and malformed JSON 400).
 
 ## Log
 
@@ -31,3 +31,4 @@
 - **L3 (2026-12-28)**: "las recetas seria opcional de momento porque a futuro quiero hacer las lista de compras y con la lista ver que puedo cocinar con las compras que hice."
 - **L4 (2026-12-28)**: "me parece bien pero que aplicativo podemos usar para ver los diagramas y sus conecciones como lo hace sql server? me gusta algo visual y no tablas unidas a otras. se entiende?" -> "si vamos con chartDB en docker y arrancamos."
 - **L5 (2026-12-28)**: Installed Bun 1.5.0, initialized `main` branch, created `feat/meal-calendar-mvp`. Ports `5432` and `5433` already occupied on host; assigned `5434:5432` for Postgres and `8085:80` for ChartDB.
+- **L6 (2026-12-28)**: Independent security verifier (`b1fb3962-f20b-4b5f-a18d-2b93e4997be0`) reported 3 blockers: (1) cross-tenant `recipeId` IDOR on meal entries, (2) non-atomic refresh token rotation race, (3) malformed JSON returning 500. Fixed all 3 in one batch with regression tests (`bun test` 11/11 pass, `tsc`, `eslint`, `next build` green).

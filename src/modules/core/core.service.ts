@@ -129,21 +129,30 @@ export async function refreshUserSession(
   deviceName?: string
 ): Promise<AuthResult> {
   const tokenHash = hashRefreshToken(rawRefreshToken);
+  const now = new Date();
 
   const stored = await prisma.refreshToken.findUnique({
     where: { tokenHash },
     include: { user: true },
   });
 
-  if (!stored || stored.revokedAt || stored.expiresAt <= new Date()) {
+  if (!stored || stored.revokedAt || stored.expiresAt <= now) {
     throw new UnauthorizedError("Invalid or expired refresh token");
   }
 
-  // Rotate refresh token: revoke the old token and issue a fresh pair
-  await prisma.refreshToken.update({
-    where: { id: stored.id },
-    data: { revokedAt: new Date() },
+  // Atomically consume the single-use refresh token to prevent concurrent replay
+  const revoked = await prisma.refreshToken.updateMany({
+    where: {
+      id: stored.id,
+      revokedAt: null,
+      expiresAt: { gt: now },
+    },
+    data: { revokedAt: now },
   });
+
+  if (revoked.count !== 1) {
+    throw new UnauthorizedError("Invalid or expired refresh token");
+  }
 
   return issueTokensForUser(
     stored.user,

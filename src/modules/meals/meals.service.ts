@@ -85,6 +85,61 @@ async function assertValidAssignedCook(
   );
 }
 
+async function assertValidRecipeAccess(
+  userId: string,
+  calendar: {
+    visibility: string;
+    householdId: string | null;
+  },
+  recipeId: string | null | undefined
+) {
+  if (!recipeId) return;
+
+  const recipe = await prisma.recipe.findUnique({
+    where: { id: recipeId },
+    select: {
+      id: true,
+      ownerUserId: true,
+      visibility: true,
+      householdId: true,
+    },
+  });
+
+  if (!recipe) {
+    throw new NotFoundError("Recipe not found");
+  }
+
+  if (recipe.ownerUserId === userId) {
+    return;
+  }
+
+  if (recipe.visibility === "HOUSEHOLD" && recipe.householdId) {
+    if (
+      calendar.visibility === "HOUSEHOLD" &&
+      calendar.householdId &&
+      recipe.householdId === calendar.householdId
+    ) {
+      return;
+    }
+
+    const membership = await prisma.householdMember.findUnique({
+      where: {
+        householdId_userId: {
+          householdId: recipe.householdId,
+          userId,
+        },
+      },
+      select: { id: true },
+    });
+
+    if (membership) {
+      return;
+    }
+  }
+
+  throw new ForbiddenError("You do not have access to this recipe");
+}
+
 export async function listUserCalendars(userId: string) {
   const memberships = await prisma.householdMember.findMany({
     where: { userId },
@@ -247,6 +302,7 @@ export async function createMealEntry(
 ) {
   const calendar = await assertCalendarAccess(userId, calendarId);
   await assertValidAssignedCook(calendar, input.assignedCookId);
+  await assertValidRecipeAccess(userId, calendar, input.recipeId);
 
   const normalizedTitle = input.customTitle?.trim() || null;
   const recipeId = input.recipeId ?? null;
@@ -291,6 +347,9 @@ export async function updateMealEntry(
   const calendar = await assertCalendarAccess(userId, existing.calendarId);
   if (input.assignedCookId !== undefined) {
     await assertValidAssignedCook(calendar, input.assignedCookId);
+  }
+  if (input.recipeId !== undefined) {
+    await assertValidRecipeAccess(userId, calendar, input.recipeId);
   }
 
   const nextTitle =
