@@ -1,7 +1,11 @@
 import { NextRequest } from "next/server";
 import { handleApiError, UnauthorizedError } from "@/shared/lib/api/errors";
 import { ok } from "@/shared/lib/api/response";
-import { REFRESH_COOKIE_NAME, setAuthCookies } from "@/shared/lib/auth/session";
+import {
+  clearAuthCookies,
+  REFRESH_COOKIE_NAME,
+  setAuthCookies,
+} from "@/shared/lib/auth/session";
 import { refreshSchema } from "@/modules/core/core.schemas";
 import { refreshUserSession } from "@/modules/core/core.service";
 
@@ -26,6 +30,10 @@ export async function POST(request: NextRequest) {
     setAuthCookies(response, result.accessToken, result.refreshToken);
     return response;
   } catch (error) {
-    return handleApiError(error);
+    const response = handleApiError(error);
+    if (response.status === 401) {
+      clearAuthCookies(response);
+    }
+    return response;
   }
 }
