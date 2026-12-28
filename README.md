@@ -1,6 +1,6 @@
 # Full Daily
 
-Personal and family daily management platform built with Next.js (App Router), Bun, PostgreSQL (Docker), Prisma multi-schema, Tailwind CSS, shadcn/ui, React Hook Form, Zod, and Zustand.
+Personal and family daily management platform built with Next.js (App Router), Bun, PostgreSQL (Docker), Prisma (modular schema files in `public`), Tailwind CSS, shadcn/ui, React Hook Form, Zod, and Zustand.
 
 ## Modules
 

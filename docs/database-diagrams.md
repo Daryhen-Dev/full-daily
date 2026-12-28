@@ -1,33 +1,29 @@
 # Database Diagrams Guide
 
-Full Daily separates PostgreSQL into domain schemas (`core`, `meals`, and later `expenses`, `activities`), mirroring SQL Server Database Diagrams so each module can be inspected independently.
+Full Daily stores all PostgreSQL tables in the single default `public` schema (mirroring SQL Server's `dbo` so every table appears in one flat list), while keeping Prisma models (`prisma/schema/core.prisma`, `prisma/schema/meals.prisma`) and saved pgAdmin ER diagrams logically separated by module.
 
-## 1. Live Visual ER Diagrams with pgAdmin 4 (Docker)
+## 1. Live Tables & Saved ER Diagrams in pgAdmin 4 (Docker)
 
 pgAdmin 4 is included in `docker-compose.yml` and runs locally at:
 
 - **URL**: `http://localhost:5050` (localhost-only, single-user dev mode — no login wall, pre-connected to `fulldaily`).
 
-### Open an ER Diagram per module
+### Browse all tables in one flat list
 
 1. Make sure Docker containers are running:
    ```bash
    docker compose up -d
    ```
 2. Open **`http://localhost:5050`**.
-3. In the left sidebar, expand **Full Daily -> Full Daily (PostgreSQL) -> Databases -> fulldaily -> Schemas**.
-4. Right-click **`core`** or **`meals`** -> **ERD For Schema** (or right-click **`fulldaily`** -> **ERD For Database** to see all schemas together).
+3. Expand **Full Daily -> Full Daily (PostgreSQL) -> Databases -> fulldaily -> Schemas -> public -> Tables**.
+4. Right-click any table -> **View/Edit Data -> All Rows** to inspect or edit records.
 
-Because pgAdmin 4 reads live from PostgreSQL, any new Prisma migration (`bunx prisma migrate dev`) shows up immediately on refresh — no manual exports or imports required.
+### Open saved per-module ER Diagrams
 
-## 2. Optional Desktop Client (DBeaver Community)
+1. Click **`fulldaily`** -> top menu **Tools -> ERD Tool**.
+2. Click the folder icon (**Load Project**), enter `/var/lib/pgadmin/storage/`, and select:
+   - `core.pgerd` (Users, Auth, Households)
+   - `meals.pgerd` (Meal Calendars, Entries, Recipes)
+   - `full-daily-all.pgerd` (Complete database)
 
-If you also want a desktop SQL client, connect to PostgreSQL using:
-
-| Setting | Value |
-|---|---|
-| Host | `localhost` |
-| Port | `5434` |
-| Database | `fulldaily` |
-| Username | `fulldaily` |
-| Password | `fulldaily_dev_password` |
+Copies are also versioned in `docs/erd/`.

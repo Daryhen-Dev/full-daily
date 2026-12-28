@@ -4,7 +4,6 @@ enum MealType {
   SNACK
   DINNER
 
-  @@schema("meals")
 }
 
 model MealCalendar {
@@ -23,7 +22,6 @@ model MealCalendar {
   @@index([ownerUserId])
   @@index([householdId])
   @@map("meal_calendars")
-  @@schema("meals")
 }
 
 model Recipe {
@@ -45,7 +43,6 @@ model Recipe {
   @@index([ownerUserId])
   @@index([householdId])
   @@map("recipes")
-  @@schema("meals")
 }
 
 model MealEntry {
@@ -68,5 +65,4 @@ model MealEntry {
 
   @@index([calendarId, date])
   @@map("meal_entries")
-  @@schema("meals")
 }

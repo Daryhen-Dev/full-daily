@@ -2,7 +2,6 @@ enum HouseholdRole {
   ADMIN
   MEMBER
 
-  @@schema("core")
 }
 
 enum InvitationStatus {
@@ -10,14 +9,12 @@ enum InvitationStatus {
   ACCEPTED
   EXPIRED
 
-  @@schema("core")
 }
 
 enum ResourceVisibility {
   PRIVATE
   HOUSEHOLD
 
-  @@schema("core")
 }
 
 model User {
@@ -39,7 +36,6 @@ model User {
   assignedMealEntries MealEntry[]           @relation("MealEntryCook")
 
   @@map("users")
-  @@schema("core")
 }
 
 model RefreshToken {
@@ -55,7 +51,6 @@ model RefreshToken {
 
   @@index([userId])
   @@map("refresh_tokens")
-  @@schema("core")
 }
 
 model Household {
@@ -71,7 +66,6 @@ model Household {
   recipes       Recipe[]
 
   @@map("households")
-  @@schema("core")
 }
 
 model HouseholdMember {
@@ -87,7 +81,6 @@ model HouseholdMember {
   @@unique([householdId, userId])
   @@index([userId])
   @@map("household_members")
-  @@schema("core")
 }
 
 model HouseholdInvitation {
@@ -105,5 +98,4 @@ model HouseholdInvitation {
 
   @@index([householdId])
   @@map("household_invitations")
-  @@schema("core")
 }

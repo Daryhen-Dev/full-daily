@@ -1,6 +1,3 @@
--- CreateSchema
-CREATE SCHEMA IF NOT EXISTS "meals";
-
 -- CreateEnum
 CREATE TYPE "HouseholdRole" AS ENUM ('ADMIN', 'MEMBER');
 
@@ -11,7 +8,7 @@ CREATE TYPE "InvitationStatus" AS ENUM ('PENDING', 'ACCEPTED', 'EXPIRED');
 CREATE TYPE "ResourceVisibility" AS ENUM ('PRIVATE', 'HOUSEHOLD');
 
 -- CreateEnum
-CREATE TYPE "meals"."MealType" AS ENUM ('BREAKFAST', 'LUNCH', 'SNACK', 'DINNER');
+CREATE TYPE "MealType" AS ENUM ('BREAKFAST', 'LUNCH', 'SNACK', 'DINNER');
 
 -- CreateTable
 CREATE TABLE "users" (
@@ -75,7 +72,7 @@ CREATE TABLE "household_invitations" (
 );
 
 -- CreateTable
-CREATE TABLE "meals"."meal_calendars" (
+CREATE TABLE "meal_calendars" (
     "id" UUID NOT NULL,
     "name" TEXT NOT NULL,
     "owner_user_id" UUID NOT NULL,
@@ -88,7 +85,7 @@ CREATE TABLE "meals"."meal_calendars" (
 );
 
 -- CreateTable
-CREATE TABLE "meals"."recipes" (
+CREATE TABLE "recipes" (
     "id" UUID NOT NULL,
     "owner_user_id" UUID NOT NULL,
     "household_id" UUID,
@@ -104,11 +101,11 @@ CREATE TABLE "meals"."recipes" (
 );
 
 -- CreateTable
-CREATE TABLE "meals"."meal_entries" (
+CREATE TABLE "meal_entries" (
     "id" UUID NOT NULL,
     "calendar_id" UUID NOT NULL,
     "date" DATE NOT NULL,
-    "meal_type" "meals"."MealType" NOT NULL,
+    "meal_type" "MealType" NOT NULL,
     "custom_title" TEXT,
     "recipe_id" UUID,
     "notes" TEXT,
@@ -142,19 +139,19 @@ CREATE UNIQUE INDEX "household_invitations_token_key" ON "household_invitations"
 CREATE INDEX "household_invitations_household_id_idx" ON "household_invitations"("household_id");
 
 -- CreateIndex
-CREATE INDEX "meal_calendars_owner_user_id_idx" ON "meals"."meal_calendars"("owner_user_id");
+CREATE INDEX "meal_calendars_owner_user_id_idx" ON "meal_calendars"("owner_user_id");
 
 -- CreateIndex
-CREATE INDEX "meal_calendars_household_id_idx" ON "meals"."meal_calendars"("household_id");
+CREATE INDEX "meal_calendars_household_id_idx" ON "meal_calendars"("household_id");
 
 -- CreateIndex
-CREATE INDEX "recipes_owner_user_id_idx" ON "meals"."recipes"("owner_user_id");
+CREATE INDEX "recipes_owner_user_id_idx" ON "recipes"("owner_user_id");
 
 -- CreateIndex
-CREATE INDEX "recipes_household_id_idx" ON "meals"."recipes"("household_id");
+CREATE INDEX "recipes_household_id_idx" ON "recipes"("household_id");
 
 -- CreateIndex
-CREATE INDEX "meal_entries_calendar_id_date_idx" ON "meals"."meal_entries"("calendar_id", "date");
+CREATE INDEX "meal_entries_calendar_id_date_idx" ON "meal_entries"("calendar_id", "date");
 
 -- AddForeignKey
 ALTER TABLE "refresh_tokens" ADD CONSTRAINT "refresh_tokens_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -175,28 +172,28 @@ ALTER TABLE "household_invitations" ADD CONSTRAINT "household_invitations_househ
 ALTER TABLE "household_invitations" ADD CONSTRAINT "household_invitations_invited_by_id_fkey" FOREIGN KEY ("invited_by_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "meals"."meal_calendars" ADD CONSTRAINT "meal_calendars_owner_user_id_fkey" FOREIGN KEY ("owner_user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "meal_calendars" ADD CONSTRAINT "meal_calendars_owner_user_id_fkey" FOREIGN KEY ("owner_user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "meals"."meal_calendars" ADD CONSTRAINT "meal_calendars_household_id_fkey" FOREIGN KEY ("household_id") REFERENCES "households"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "meal_calendars" ADD CONSTRAINT "meal_calendars_household_id_fkey" FOREIGN KEY ("household_id") REFERENCES "households"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "meals"."recipes" ADD CONSTRAINT "recipes_owner_user_id_fkey" FOREIGN KEY ("owner_user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "recipes" ADD CONSTRAINT "recipes_owner_user_id_fkey" FOREIGN KEY ("owner_user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "meals"."recipes" ADD CONSTRAINT "recipes_household_id_fkey" FOREIGN KEY ("household_id") REFERENCES "households"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "recipes" ADD CONSTRAINT "recipes_household_id_fkey" FOREIGN KEY ("household_id") REFERENCES "households"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "meals"."meal_entries" ADD CONSTRAINT "meal_entries_calendar_id_fkey" FOREIGN KEY ("calendar_id") REFERENCES "meals"."meal_calendars"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "meal_entries" ADD CONSTRAINT "meal_entries_calendar_id_fkey" FOREIGN KEY ("calendar_id") REFERENCES "meal_calendars"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "meals"."meal_entries" ADD CONSTRAINT "meal_entries_recipe_id_fkey" FOREIGN KEY ("recipe_id") REFERENCES "meals"."recipes"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "meal_entries" ADD CONSTRAINT "meal_entries_recipe_id_fkey" FOREIGN KEY ("recipe_id") REFERENCES "recipes"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "meals"."meal_entries" ADD CONSTRAINT "meal_entries_assigned_cook_id_fkey" FOREIGN KEY ("assigned_cook_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "meal_entries" ADD CONSTRAINT "meal_entries_assigned_cook_id_fkey" FOREIGN KEY ("assigned_cook_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "meals"."meal_entries" ADD CONSTRAINT "meal_entries_created_by_id_fkey" FOREIGN KEY ("created_by_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "meal_entries" ADD CONSTRAINT "meal_entries_created_by_id_fkey" FOREIGN KEY ("created_by_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- Enforce that every meal entry has either a custom title or a linked recipe
-ALTER TABLE "meals"."meal_entries" ADD CONSTRAINT "meal_entries_title_or_recipe_check" CHECK ("custom_title" IS NOT NULL OR "recipe_id" IS NOT NULL);
+ALTER TABLE "meal_entries" ADD CONSTRAINT "meal_entries_title_or_recipe_check" CHECK ("custom_title" IS NOT NULL OR "recipe_id" IS NOT NULL);
