@@ -1,0 +1,72 @@
+enum MealType {
+  BREAKFAST
+  LUNCH
+  SNACK
+  DINNER
+
+  @@schema("meals")
+}
+
+model MealCalendar {
+  id          String             @id @default(uuid()) @db.Uuid
+  name        String
+  ownerUserId String             @map("owner_user_id") @db.Uuid
+  householdId String?            @map("household_id") @db.Uuid
+  visibility  ResourceVisibility @default(PRIVATE)
+  createdAt   DateTime           @default(now()) @map("created_at")
+  updatedAt   DateTime           @updatedAt @map("updated_at")
+
+  owner     User        @relation("MealCalendarOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  household Household?  @relation(fields: [householdId], references: [id], onDelete: SetNull)
+  entries   MealEntry[]
+
+  @@index([ownerUserId])
+  @@index([householdId])
+  @@map("meal_calendars")
+  @@schema("meals")
+}
+
+model Recipe {
+  id           String             @id @default(uuid()) @db.Uuid
+  ownerUserId  String             @map("owner_user_id") @db.Uuid
+  householdId  String?            @map("household_id") @db.Uuid
+  visibility   ResourceVisibility @default(PRIVATE)
+  title        String
+  instructions String?
+  servings     Int?
+  prepMinutes  Int?               @map("prep_minutes")
+  createdAt    DateTime           @default(now()) @map("created_at")
+  updatedAt    DateTime           @updatedAt @map("updated_at")
+
+  owner       User        @relation("RecipeOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  household   Household?  @relation(fields: [householdId], references: [id], onDelete: SetNull)
+  mealEntries MealEntry[]
+
+  @@index([ownerUserId])
+  @@index([householdId])
+  @@map("recipes")
+  @@schema("meals")
+}
+
+model MealEntry {
+  id             String   @id @default(uuid()) @db.Uuid
+  calendarId     String   @map("calendar_id") @db.Uuid
+  date           DateTime @db.Date
+  mealType       MealType @map("meal_type")
+  customTitle    String?  @map("custom_title")
+  recipeId       String?  @map("recipe_id") @db.Uuid
+  notes          String?
+  assignedCookId String?  @map("assigned_cook_id") @db.Uuid
+  createdById    String   @map("created_by_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  calendar     MealCalendar @relation(fields: [calendarId], references: [id], onDelete: Cascade)
+  recipe       Recipe?      @relation(fields: [recipeId], references: [id], onDelete: SetNull)
+  assignedCook User?        @relation("MealEntryCook", fields: [assignedCookId], references: [id], onDelete: SetNull)
+  createdBy    User         @relation("MealEntryCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([calendarId, date])
+  @@map("meal_entries")
+  @@schema("meals")
+}

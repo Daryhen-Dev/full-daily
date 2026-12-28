@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: full-daily-postgres
+    restart: unless-stopped
+    ports:
+      - "5434:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fulldaily}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fulldaily_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-fulldaily}
+    volumes:
+      - full_daily_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fulldaily} -d ${POSTGRES_DB:-fulldaily}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  chartdb:
+    image: ghcr.io/chartdb/chartdb:latest
+    container_name: full-daily-chartdb
+    restart: unless-stopped
+    ports:
+      - "8085:80"
+    environment:
+      DISABLE_ANALYTICS: "true"
+
+volumes:
+  full_daily_pgdata:
