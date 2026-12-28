@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   ChevronLeft,
   ChevronRight,
+  Home,
   Loader2,
   Lock,
   Plus,
@@ -13,7 +14,7 @@ import {
 import {
   useMealCalendarStore,
   type MealEntryItem,
-} from "@/stores/meal-calendar-store";
+} from "@/app/meals/_stores/meal-calendar-store";
 import type {
   CreateCalendarInput,
   CreateMealEntryInput,
@@ -24,20 +25,20 @@ import {
   formatUtcDate,
   parseUtcDate,
 } from "@/modules/meals/week-utils";
-import { apiRequest } from "@/lib/api/client";
-import { AppShell } from "@/components/layout/app-shell";
-import { WeeklyCalendarGrid } from "@/components/meals/weekly-calendar-grid";
-import { MealEntryDialog } from "@/components/meals/meal-entry-dialog";
-import { CreateCalendarDialog } from "@/components/meals/create-calendar-dialog";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { apiRequest } from "@/shared/lib/api/client";
+import { AppShell } from "@/shared/components/app-shell";
+import { WeeklyCalendarGrid } from "@/app/meals/_components/weekly-calendar-grid";
+import { MealEntryDialog } from "@/app/meals/_components/meal-entry-dialog";
+import { CreateCalendarDialog } from "@/app/meals/_components/create-calendar-dialog";
+import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from "@/shared/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -45,10 +46,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
+} from "@/shared/ui/dialog";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
+import { Skeleton } from "@/shared/ui/skeleton";
 
 function formatWeekRangeLabel(weekStart: string): string {
   const start = parseUtcDate(weekStart);
@@ -224,12 +225,107 @@ export default function MealsPage() {
 
   return (
     <AppShell
+      activeModule="meals"
       user={user}
-      calendars={calendars}
-      selectedCalendarId={selectedCalendarId}
-      onSelectCalendar={selectCalendar}
-      onOpenNewCalendar={() => setCreateCalendarOpen(true)}
-      onOpenNewHousehold={() => setCreateHouseholdOpen(true)}
+      mobileTitle={selectedCalendar?.name ?? "Full Daily"}
+      mobileSubtitle={
+        selectedCalendar?.visibility === "HOUSEHOLD" ? (
+          <>
+            <Users className="h-3 w-3" />
+            <span className="truncate">
+              {selectedCalendar.householdName ?? "Compartido con familia"}
+            </span>
+          </>
+        ) : (
+          <>
+            <Lock className="h-3 w-3" />
+            <span>Privado</span>
+          </>
+        )
+      }
+      sidebarSection={(closeDrawer) => (
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between px-2">
+            <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+              Calendarios de comidas
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                closeDrawer();
+                setCreateCalendarOpen(true);
+              }}
+              aria-label="Nuevo calendario de comidas"
+              className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
+            >
+              <Plus className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          {calendars.length === 0 ? (
+            <p className="px-2 py-1 text-xs text-muted-foreground">
+              Sin calendarios todavía
+            </p>
+          ) : (
+            <div className="space-y-0.5">
+              {calendars.map((cal) => {
+                const active = cal.id === selectedCalendarId;
+                return (
+                  <button
+                    key={cal.id}
+                    type="button"
+                    onClick={() => {
+                      selectCalendar(cal.id);
+                      closeDrawer();
+                    }}
+                    className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition-colors ${
+                      active
+                        ? "bg-sidebar-primary text-sidebar-primary-foreground font-medium shadow-2xs"
+                        : "text-sidebar-foreground/85 hover:bg-sidebar-accent"
+                    }`}
+                  >
+                    {cal.visibility === "HOUSEHOLD" ? (
+                      <Users className="h-3.5 w-3.5 shrink-0" />
+                    ) : (
+                      <Lock className="h-3.5 w-3.5 shrink-0" />
+                    )}
+                    <span className="truncate flex-1">{cal.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="pt-2 space-y-1">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                closeDrawer();
+                setCreateCalendarOpen(true);
+              }}
+              className="h-8 w-full justify-start gap-2 text-xs text-muted-foreground hover:text-sidebar-foreground"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Nuevo calendario
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                closeDrawer();
+                setCreateHouseholdOpen(true);
+              }}
+              className="h-8 w-full justify-start gap-2 text-xs text-muted-foreground hover:text-sidebar-foreground"
+            >
+              <Home className="h-3.5 w-3.5" />
+              Nuevo grupo familiar
+            </Button>
+          </div>
+        </div>
+      )}
       onLogout={handleLogout}
     >
       <div className="space-y-5">

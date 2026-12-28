@@ -1,76 +1,88 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import Link from "next/link";
 import {
   CalendarDays,
   CheckSquare,
   ChevronLeft,
   ChevronRight,
-  Home,
-  Lock,
   LogOut,
   Menu,
   Palette,
-  Plus,
-  Users,
   Wallet,
 } from "lucide-react";
-import { THEMES } from "@/lib/themes";
-import { useTheme } from "@/components/theme-provider";
+import { THEMES } from "@/shared/lib/themes";
+import { useTheme } from "@/shared/components/theme-provider";
 import {
   ModeToggleButton,
   ThemePickerDialog,
-} from "@/components/theme-switcher";
-import type {
-  MealCalendarSummary,
-  SessionUser,
-} from "@/stores/meal-calendar-store";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
+} from "@/shared/components/theme-switcher";
+import type { SessionUser } from "@/shared/lib/session-types";
+import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
+import { ScrollArea } from "@/shared/ui/scroll-area";
+import { Separator } from "@/shared/ui/separator";
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
-} from "@/components/ui/sheet";
+} from "@/shared/ui/sheet";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
+} from "@/shared/ui/tooltip";
+
+export type AppModuleId = "meals" | "activities";
 
 interface AppShellProps {
+  activeModule: AppModuleId;
   user: SessionUser;
-  calendars: MealCalendarSummary[];
-  selectedCalendarId: string | null;
-  onSelectCalendar: (id: string) => void;
-  onOpenNewCalendar: () => void;
-  onOpenNewHousehold: () => void;
+  mobileTitle: string;
+  mobileSubtitle?: ReactNode;
+  sidebarSection?: (closeMobileDrawer: () => void) => ReactNode;
   onLogout: () => void;
   children: ReactNode;
 }
 
-const NAV_ITEMS = [
-  { id: "meals", label: "Comidas", icon: CalendarDays, active: true, soon: false },
-  { id: "expenses", label: "Gastos", icon: Wallet, active: false, soon: true },
+const NAV_ITEMS: {
+  id: "meals" | "expenses" | "activities";
+  label: string;
+  href: string | null;
+  icon: typeof CalendarDays;
+  soon: boolean;
+}[] = [
+  {
+    id: "meals",
+    label: "Comidas",
+    href: "/meals",
+    icon: CalendarDays,
+    soon: false,
+  },
   {
     id: "activities",
     label: "Actividades",
+    href: "/activities",
     icon: CheckSquare,
-    active: false,
+    soon: false,
+  },
+  {
+    id: "expenses",
+    label: "Gastos",
+    href: null,
+    icon: Wallet,
     soon: true,
   },
 ];
 
 export function AppShell({
+  activeModule,
   user,
-  calendars,
-  selectedCalendarId,
-  onSelectCalendar,
-  onOpenNewCalendar,
-  onOpenNewHousehold,
+  mobileTitle,
+  mobileSubtitle,
+  sidebarSection,
   onLogout,
   children,
 }: AppShellProps) {
@@ -80,8 +92,7 @@ export function AppShell({
   const { theme } = useTheme();
 
   const activeTheme = THEMES.find((t) => t.id === theme) ?? THEMES[0];
-  const selectedCalendar =
-    calendars.find((c) => c.id === selectedCalendarId) ?? null;
+  const closeDrawer = () => setMobileMenuOpen(false);
 
   const renderSidebarBody = (isMobileDrawer: boolean) => {
     const showLabels = isMobileDrawer || !collapsed;
@@ -124,7 +135,7 @@ export function AppShell({
           )}
         </div>
 
-        {/* Navigation + Calendars */}
+        {/* Navigation + Module-specific section */}
         <ScrollArea className="flex-1 px-2.5 py-3">
           {!isMobileDrawer && !showLabels && (
             <div className="mb-3 flex justify-center">
@@ -150,27 +161,24 @@ export function AppShell({
             )}
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
-              const btn = (
-                <button
-                  key={item.id}
-                  type="button"
-                  disabled={item.soon}
-                  onClick={() => {
-                    if (isMobileDrawer && !item.soon) setMobileMenuOpen(false);
-                  }}
-                  className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors ${
-                    item.active
-                      ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                      : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-foreground disabled:opacity-55 disabled:hover:bg-transparent"
-                  } ${showLabels ? "justify-between" : "justify-center"}`}
-                >
+              const isActive = item.id === activeModule;
+              const commonClasses = `flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors ${
+                isActive
+                  ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                  : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-foreground disabled:opacity-55 disabled:hover:bg-transparent"
+              } ${showLabels ? "justify-between" : "justify-center"}`;
+
+              const content = (
+                <>
                   <span className="flex items-center gap-2.5 min-w-0">
                     <Icon
                       className={`h-4 w-4 shrink-0 ${
-                        item.active ? "text-sidebar-primary" : ""
+                        isActive ? "text-sidebar-primary" : ""
                       }`}
                     />
-                    {showLabels && <span className="truncate">{item.label}</span>}
+                    {showLabels && (
+                      <span className="truncate">{item.label}</span>
+                    )}
                   </span>
                   {showLabels && item.soon && (
                     <Badge
@@ -180,13 +188,36 @@ export function AppShell({
                       Pronto
                     </Badge>
                   )}
-                </button>
+                </>
               );
+
+              const element =
+                item.href && !item.soon ? (
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    onClick={() => {
+                      if (isMobileDrawer) setMobileMenuOpen(false);
+                    }}
+                    className={commonClasses}
+                  >
+                    {content}
+                  </Link>
+                ) : (
+                  <button
+                    key={item.id}
+                    type="button"
+                    disabled
+                    className={commonClasses}
+                  >
+                    {content}
+                  </button>
+                );
 
               if (!showLabels) {
                 return (
                   <Tooltip key={item.id}>
-                    <TooltipTrigger render={btn} />
+                    <TooltipTrigger render={element} />
                     <TooltipContent side="right">
                       {item.label}
                       {item.soon ? " (Pronto)" : ""}
@@ -194,96 +225,14 @@ export function AppShell({
                   </Tooltip>
                 );
               }
-              return btn;
+              return element;
             })}
           </div>
 
-          {showLabels && (
+          {showLabels && sidebarSection && (
             <>
               <Separator className="my-4 bg-sidebar-border" />
-
-              {/* Calendars list */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between px-2">
-                  <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                    Calendarios de comidas
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (isMobileDrawer) setMobileMenuOpen(false);
-                      onOpenNewCalendar();
-                    }}
-                    aria-label="Nuevo calendario de comidas"
-                    className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-
-                {calendars.length === 0 ? (
-                  <p className="px-2 py-1 text-xs text-muted-foreground">
-                    Sin calendarios todavía
-                  </p>
-                ) : (
-                  <div className="space-y-0.5">
-                    {calendars.map((cal) => {
-                      const active = cal.id === selectedCalendarId;
-                      return (
-                        <button
-                          key={cal.id}
-                          type="button"
-                          onClick={() => {
-                            onSelectCalendar(cal.id);
-                            if (isMobileDrawer) setMobileMenuOpen(false);
-                          }}
-                          className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition-colors ${
-                            active
-                              ? "bg-sidebar-primary text-sidebar-primary-foreground font-medium shadow-2xs"
-                              : "text-sidebar-foreground/85 hover:bg-sidebar-accent"
-                          }`}
-                        >
-                          {cal.visibility === "HOUSEHOLD" ? (
-                            <Users className="h-3.5 w-3.5 shrink-0" />
-                          ) : (
-                            <Lock className="h-3.5 w-3.5 shrink-0" />
-                          )}
-                          <span className="truncate flex-1">{cal.name}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-
-                <div className="pt-2 space-y-1">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      if (isMobileDrawer) setMobileMenuOpen(false);
-                      onOpenNewCalendar();
-                    }}
-                    className="h-8 w-full justify-start gap-2 text-xs text-muted-foreground hover:text-sidebar-foreground"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    Nuevo calendario
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      if (isMobileDrawer) setMobileMenuOpen(false);
-                      onOpenNewHousehold();
-                    }}
-                    className="h-8 w-full justify-start gap-2 text-xs text-muted-foreground hover:text-sidebar-foreground"
-                  >
-                    <Home className="h-3.5 w-3.5" />
-                    Nuevo grupo familiar
-                  </Button>
-                </div>
-              </div>
+              {sidebarSection(closeDrawer)}
             </>
           )}
         </ScrollArea>
@@ -396,23 +345,13 @@ export function AppShell({
             </Button>
             <div className="min-w-0">
               <div className="truncate text-sm font-semibold leading-tight">
-                {selectedCalendar?.name ?? "Full Daily"}
+                {mobileTitle}
               </div>
-              <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                {selectedCalendar?.visibility === "HOUSEHOLD" ? (
-                  <>
-                    <Users className="h-3 w-3" />
-                    <span className="truncate">
-                      {selectedCalendar.householdName ?? "Compartido con familia"}
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <Lock className="h-3 w-3" />
-                    <span>Privado</span>
-                  </>
-                )}
-              </div>
+              {mobileSubtitle && (
+                <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                  {mobileSubtitle}
+                </div>
+              )}
             </div>
           </div>
 
@@ -441,13 +380,28 @@ export function AppShell({
           aria-label="Navegación móvil principal"
           className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t bg-background/95 backdrop-blur-sm lg:hidden"
         >
-          <button
-            type="button"
-            className="flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-medium text-primary"
+          <Link
+            href="/meals"
+            className={`flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-medium ${
+              activeModule === "meals"
+                ? "text-primary"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
           >
             <CalendarDays className="h-5 w-5" />
             <span>Comidas</span>
-          </button>
+          </Link>
+          <Link
+            href="/activities"
+            className={`flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-medium ${
+              activeModule === "activities"
+                ? "text-primary"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <CheckSquare className="h-5 w-5" />
+            <span>Actividades</span>
+          </Link>
           <button
             type="button"
             disabled
@@ -455,14 +409,6 @@ export function AppShell({
           >
             <Wallet className="h-5 w-5" />
             <span>Gastos</span>
-          </button>
-          <button
-            type="button"
-            disabled
-            className="flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] text-muted-foreground/60"
-          >
-            <CheckSquare className="h-5 w-5" />
-            <span>Actividades</span>
           </button>
           <button
             type="button"

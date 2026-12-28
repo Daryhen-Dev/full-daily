@@ -1,9 +1,9 @@
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/shared/lib/prisma";
 import {
   BadRequestError,
   ForbiddenError,
   NotFoundError,
-} from "@/lib/api/errors";
+} from "@/shared/lib/api/errors";
 import {
   addDaysIsoDate,
   formatUtcDate,

@@ -1,8 +1,8 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
-import { BadRequestError, handleApiError } from "@/lib/api/errors";
-import { ok } from "@/lib/api/response";
-import { authenticateRequest } from "@/lib/auth/session";
+import { BadRequestError, handleApiError } from "@/shared/lib/api/errors";
+import { ok } from "@/shared/lib/api/response";
+import { authenticateRequest } from "@/shared/lib/auth/session";
 import {
   createMealEntrySchema,
   isoDateSchema,

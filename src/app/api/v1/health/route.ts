@@ -1,6 +1,6 @@
-import { prisma } from "@/lib/prisma";
-import { ok } from "@/lib/api/response";
-import { handleApiError } from "@/lib/api/errors";
+import { prisma } from "@/shared/lib/prisma";
+import { ok } from "@/shared/lib/api/response";
+import { handleApiError } from "@/shared/lib/api/errors";
 
 export async function GET() {
   try {

@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
-import { handleApiError } from "@/lib/api/errors";
-import { ok } from "@/lib/api/response";
-import { clearAuthCookies, REFRESH_COOKIE_NAME } from "@/lib/auth/session";
+import { handleApiError } from "@/shared/lib/api/errors";
+import { ok } from "@/shared/lib/api/response";
+import { clearAuthCookies, REFRESH_COOKIE_NAME } from "@/shared/lib/auth/session";
 import { refreshSchema } from "@/modules/core/core.schemas";
 import { logoutUserSession } from "@/modules/core/core.service";
 

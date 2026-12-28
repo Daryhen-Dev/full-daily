@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { apiRequest, ApiClientError } from "@/lib/api/client";
+import { apiRequest, ApiClientError } from "@/shared/lib/api/client";
 import { addDaysIsoDate, getMondayIsoDate } from "@/modules/meals/week-utils";
 import type {
   CreateCalendarInput,
@@ -8,27 +8,13 @@ import type {
   UpdateMealEntryInput,
 } from "@/modules/meals/meals.schemas";
 
-export interface SessionUser {
-  id: string;
-  email: string;
-  displayName: string;
-  avatarUrl: string | null;
-}
+import type {
+  HouseholdMemberSummary,
+  HouseholdSummary,
+  SessionUser,
+} from "@/shared/lib/session-types";
 
-export interface HouseholdMemberSummary {
-  userId: string;
-  email: string;
-  displayName: string;
-  avatarUrl: string | null;
-  role: "ADMIN" | "MEMBER";
-}
-
-export interface HouseholdSummary {
-  id: string;
-  name: string;
-  role: "ADMIN" | "MEMBER";
-  members: HouseholdMemberSummary[];
-}
+export type { HouseholdMemberSummary, HouseholdSummary, SessionUser };
 
 export interface MealCalendarSummary {
   id: string;

@@ -1,17 +1,17 @@
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/shared/lib/prisma";
 import {
   ConflictError,
   ForbiddenError,
   NotFoundError,
   UnauthorizedError,
-} from "@/lib/api/errors";
-import { hashPassword, verifyPassword } from "@/lib/auth/password";
+} from "@/shared/lib/api/errors";
+import { hashPassword, verifyPassword } from "@/shared/lib/auth/password";
 import {
   generateRefreshToken,
   getRefreshTokenExpiresAt,
   hashRefreshToken,
   signAccessToken,
-} from "@/lib/auth/jwt";
+} from "@/shared/lib/auth/jwt";
 import type {
   AddHouseholdMemberInput,
   CreateHouseholdInput,

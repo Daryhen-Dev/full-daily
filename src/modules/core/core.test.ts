@@ -1,8 +1,8 @@
 import { afterAll, describe, expect, it } from "bun:test";
 import crypto from "node:crypto";
-import { prisma } from "@/lib/prisma";
-import { hashPassword, verifyPassword } from "@/lib/auth/password";
-import { signAccessToken, verifyAccessToken } from "@/lib/auth/jwt";
+import { prisma } from "@/shared/lib/prisma";
+import { hashPassword, verifyPassword } from "@/shared/lib/auth/password";
+import { signAccessToken, verifyAccessToken } from "@/shared/lib/auth/jwt";
 import {
   addHouseholdMember,
   createHousehold,

@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { SignJWT, jwtVerify } from "jose";
-import { UnauthorizedError } from "@/lib/api/errors";
+import { UnauthorizedError } from "@/shared/lib/api/errors";
 
 export interface AccessTokenPayload {
   sub: string;

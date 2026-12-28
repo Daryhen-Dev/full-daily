@@ -1,0 +1,75 @@
+enum ActivityStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+enum ActivityPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+model ActivityList {
+  id          String             @id @default(uuid()) @db.Uuid
+  name        String
+  color       String             @default("#C4552D")
+  ownerUserId String             @map("owner_user_id") @db.Uuid
+  householdId String?            @map("household_id") @db.Uuid
+  visibility  ResourceVisibility @default(PRIVATE)
+  createdAt   DateTime           @default(now()) @map("created_at")
+  updatedAt   DateTime           @updatedAt @map("updated_at")
+
+  owner      User       @relation("ActivityListOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  household  Household? @relation(fields: [householdId], references: [id], onDelete: SetNull)
+  activities Activity[]
+
+  @@index([ownerUserId])
+  @@index([householdId])
+  @@map("activity_lists")
+}
+
+model ActivityCategory {
+  id          String             @id @default(uuid()) @db.Uuid
+  name        String
+  color       String             @default("#1D6FA5")
+  ownerUserId String             @map("owner_user_id") @db.Uuid
+  householdId String?            @map("household_id") @db.Uuid
+  visibility  ResourceVisibility @default(PRIVATE)
+  createdAt   DateTime           @default(now()) @map("created_at")
+  updatedAt   DateTime           @updatedAt @map("updated_at")
+
+  owner      User       @relation("ActivityCategoryOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  household  Household? @relation(fields: [householdId], references: [id], onDelete: SetNull)
+  activities Activity[]
+
+  @@index([ownerUserId])
+  @@index([householdId])
+  @@map("activity_categories")
+}
+
+model Activity {
+  id           String           @id @default(uuid()) @db.Uuid
+  listId       String           @map("list_id") @db.Uuid
+  categoryId   String           @map("category_id") @db.Uuid
+  title        String
+  description  String?
+  status       ActivityStatus   @default(TODO)
+  priority     ActivityPriority @default(MEDIUM)
+  scheduledAt  DateTime         @map("scheduled_at")
+  completedAt  DateTime?        @map("completed_at")
+  assignedToId String?          @map("assigned_to_id") @db.Uuid
+  createdById  String           @map("created_by_id") @db.Uuid
+  createdAt    DateTime         @default(now()) @map("created_at")
+  updatedAt    DateTime         @updatedAt @map("updated_at")
+
+  list       ActivityList     @relation(fields: [listId], references: [id], onDelete: Cascade)
+  category   ActivityCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  assignedTo User?            @relation("ActivityAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdBy  User             @relation("ActivityCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([listId, scheduledAt])
+  @@index([categoryId])
+  @@index([status])
+  @@map("activities")
+}
