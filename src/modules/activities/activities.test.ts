@@ -209,6 +209,26 @@ describe("activities authorization & lifecycle", () => {
     expect(reopened.status).toBe("TODO");
     expect(reopened.completedAt).toBeNull();
 
+    // Moving a household activity assigned to another member into a PRIVATE list
+    // without clearing assignedToId must be rejected
+    const memberPrivateList = await createActivityList(memberId, {
+      name: "Member Private",
+      color: "#26734D",
+      visibility: "PRIVATE",
+      householdId: null,
+    });
+    await expect(
+      updateActivity(memberId, created.id, { listId: memberPrivateList.id })
+    ).rejects.toThrow("Assigned user must be the list owner or a household member");
+
+    // Moving while clearing assignedToId succeeds
+    const moved = await updateActivity(memberId, created.id, {
+      listId: memberPrivateList.id,
+      assignedToId: null,
+    });
+    expect(moved.listId).toBe(memberPrivateList.id);
+    expect(moved.assignedToId).toBeNull();
+
     // Outsider cannot delete
     await expect(deleteActivity(outsiderId, created.id)).rejects.toThrow(
       "do not have access to this activity list"

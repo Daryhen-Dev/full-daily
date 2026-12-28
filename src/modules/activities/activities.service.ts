@@ -425,8 +425,12 @@ export async function updateActivity(
     await assertActivityCategoryAccess(userId, input.categoryId, targetList);
   }
 
-  if (input.assignedToId !== undefined) {
-    await assertValidAssignee(targetList, input.assignedToId);
+  if (input.assignedToId !== undefined || targetList.id !== existing.listId) {
+    const effectiveAssignedToId =
+      input.assignedToId !== undefined
+        ? input.assignedToId
+        : existing.assignedToId;
+    await assertValidAssignee(targetList, effectiveAssignedToId);
   }
 
   let nextScheduledAt: Date | undefined;
