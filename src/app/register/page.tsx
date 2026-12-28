@@ -5,12 +5,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CalendarDays, Loader2 } from "lucide-react";
+import { CalendarDays, Loader2, Palette } from "lucide-react";
 import {
   registerSchema,
   type RegisterInput,
 } from "@/modules/core/core.schemas";
 import { apiRequest } from "@/lib/api/client";
+import {
+  ModeToggleButton,
+  ThemePickerDialog,
+} from "@/components/theme-switcher";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -26,6 +30,7 @@ import { Label } from "@/components/ui/label";
 export default function RegisterPage() {
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [themeOpen, setThemeOpen] = useState(false);
 
   const {
     register,
@@ -60,10 +65,23 @@ export default function RegisterPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-muted/30 px-4 py-12">
+    <main className="relative flex min-h-screen items-center justify-center bg-background px-4 py-12">
+      <div className="fixed top-3 right-3 flex items-center gap-1">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={() => setThemeOpen(true)}
+          aria-label="Choose color theme"
+        >
+          <Palette className="h-4 w-4" />
+        </Button>
+        <ModeToggleButton />
+      </div>
+
       <Card className="w-full max-w-md shadow-sm">
         <CardHeader className="space-y-2 text-center">
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
             <CalendarDays className="h-5 w-5" />
           </div>
           <CardTitle className="text-2xl font-semibold tracking-tight">
@@ -88,6 +106,7 @@ export default function RegisterPage() {
                 id="displayName"
                 placeholder="Alex"
                 autoComplete="name"
+                className="h-10"
                 {...register("displayName")}
               />
               {errors.displayName && (
@@ -104,6 +123,7 @@ export default function RegisterPage() {
                 type="email"
                 placeholder="you@example.com"
                 autoComplete="email"
+                className="h-10"
                 {...register("email")}
               />
               {errors.email && (
@@ -120,6 +140,7 @@ export default function RegisterPage() {
                 type="password"
                 placeholder="Minimum 8 characters"
                 autoComplete="new-password"
+                className="h-10"
                 {...register("password")}
               />
               {errors.password && (
@@ -129,7 +150,11 @@ export default function RegisterPage() {
               )}
             </div>
 
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
+            <Button
+              type="submit"
+              className="h-10 w-full"
+              disabled={isSubmitting}
+            >
               {isSubmitting && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               )}
@@ -150,6 +175,8 @@ export default function RegisterPage() {
           </CardFooter>
         </form>
       </Card>
+
+      <ThemePickerDialog open={themeOpen} onOpenChange={setThemeOpen} />
     </main>
   );
 }

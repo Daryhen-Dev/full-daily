@@ -3,13 +3,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  CalendarDays,
   ChevronLeft,
   ChevronRight,
-  Home,
   Loader2,
   Lock,
-  LogOut,
   Plus,
   Users,
 } from "lucide-react";
@@ -22,8 +19,13 @@ import type {
   CreateMealEntryInput,
   MealTypeValue,
 } from "@/modules/meals/meals.schemas";
-import { addDaysIsoDate, parseUtcDate } from "@/modules/meals/week-utils";
+import {
+  addDaysIsoDate,
+  formatUtcDate,
+  parseUtcDate,
+} from "@/modules/meals/week-utils";
 import { apiRequest } from "@/lib/api/client";
+import { AppShell } from "@/components/layout/app-shell";
 import { WeeklyCalendarGrid } from "@/components/meals/weekly-calendar-grid";
 import { MealEntryDialog } from "@/components/meals/meal-entry-dialog";
 import { CreateCalendarDialog } from "@/components/meals/create-calendar-dialog";
@@ -46,6 +48,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 
 function formatWeekRangeLabel(weekStart: string): string {
   const start = parseUtcDate(weekStart);
@@ -92,7 +95,7 @@ export default function MealsPage() {
   const [householdError, setHouseholdError] = useState<string | null>(null);
 
   const [mealDialogOpen, setMealDialogOpen] = useState(false);
-  const [dialogDate, setDialogDate] = useState(weekStart);
+  const [dialogDate, setDialogDate] = useState(formatUtcDate(new Date()));
   const [dialogMealType, setDialogMealType] =
     useState<MealTypeValue>("LUNCH");
   const [editingEntry, setEditingEntry] = useState<MealEntryItem | null>(null);
@@ -198,10 +201,18 @@ export default function MealsPage() {
 
   if (isInitializing) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-muted/20">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" />
-          Loading your weekly planner...
+      <div className="flex min-h-screen bg-background">
+        <div className="hidden w-64 border-r bg-sidebar p-4 lg:block">
+          <Skeleton className="h-8 w-36 rounded-lg" />
+          <div className="mt-6 space-y-2">
+            <Skeleton className="h-9 w-full rounded-lg" />
+            <Skeleton className="h-9 w-full rounded-lg" />
+            <Skeleton className="h-9 w-full rounded-lg" />
+          </div>
+        </div>
+        <div className="flex-1 p-4 sm:p-6 space-y-4">
+          <Skeleton className="h-12 w-full max-w-md rounded-xl" />
+          <Skeleton className="h-[420px] w-full rounded-xl" />
         </div>
       </div>
     );
@@ -212,96 +223,28 @@ export default function MealsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-muted/20">
-      {/* Top navigation */}
-      <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-6">
-            <div className="flex items-center gap-2 font-semibold tracking-tight">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                <CalendarDays className="h-4 w-4" />
-              </div>
-              <span>Full Daily</span>
-            </div>
-
-            <nav className="hidden items-center gap-1 sm:flex">
-              <Button variant="secondary" size="sm" className="h-8">
-                Meals
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 text-muted-foreground"
-                disabled
-              >
-                Expenses
-                <Badge variant="outline" className="ml-1.5 text-[10px]">
-                  Soon
-                </Badge>
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 text-muted-foreground"
-                disabled
-              >
-                Activities
-                <Badge variant="outline" className="ml-1.5 text-[10px]">
-                  Soon
-                </Badge>
-              </Button>
-            </nav>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div className="hidden text-right sm:block">
-              <div className="text-xs font-medium">{user.displayName}</div>
-              <div className="text-[11px] text-muted-foreground">
-                {user.email}
-              </div>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleLogout}
-              className="gap-1.5"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              Sign out
-            </Button>
-          </div>
-        </div>
-      </header>
-
-      {/* Main workspace */}
-      <main className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
+    <AppShell
+      user={user}
+      calendars={calendars}
+      selectedCalendarId={selectedCalendarId}
+      onSelectCalendar={selectCalendar}
+      onOpenNewCalendar={() => setCreateCalendarOpen(true)}
+      onOpenNewHousehold={() => setCreateHouseholdOpen(true)}
+      onLogout={handleLogout}
+    >
+      <div className="space-y-5">
         {error && (
           <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-2.5 text-sm text-destructive">
             {error}
           </div>
         )}
 
-        {/* Toolbar */}
-        <div className="flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-xs lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap items-center gap-2.5">
-            {calendars.length > 0 && (
-              <select
-                aria-label="Select meal calendar"
-                value={selectedCalendarId ?? ""}
-                onChange={(e) => selectCalendar(e.target.value)}
-                className="h-9 min-w-[220px] rounded-md border border-input bg-background px-3 text-sm font-medium shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                {calendars.map((cal) => (
-                  <option key={cal.id} value={cal.id}>
-                    {cal.name}{" "}
-                    {cal.visibility === "HOUSEHOLD" && cal.householdName
-                      ? `(${cal.householdName})`
-                      : "(Private)"}
-                  </option>
-                ))}
-              </select>
-            )}
-
+        {/* Workspace header & week navigator */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="hidden lg:flex items-center gap-3 min-w-0">
+            <h1 className="truncate text-xl font-semibold tracking-tight">
+              {selectedCalendar?.name ?? "Weekly Meal Planner"}
+            </h1>
             {selectedCalendar && (
               <Badge
                 variant={
@@ -309,12 +252,12 @@ export default function MealsPage() {
                     ? "default"
                     : "secondary"
                 }
-                className="gap-1"
+                className="shrink-0 gap-1"
               >
                 {selectedCalendar.visibility === "HOUSEHOLD" ? (
                   <>
                     <Users className="h-3 w-3" />
-                    Family Shared
+                    {selectedCalendar.householdName ?? "Family Shared"}
                   </>
                 ) : (
                   <>
@@ -324,34 +267,14 @@ export default function MealsPage() {
                 )}
               </Badge>
             )}
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setCreateCalendarOpen(true)}
-              className="gap-1.5"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              New calendar
-            </Button>
-
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setCreateHouseholdOpen(true)}
-              className="gap-1.5 text-muted-foreground"
-            >
-              <Home className="h-3.5 w-3.5" />
-              New family
-            </Button>
           </div>
 
-          {/* Week navigator */}
-          <div className="flex items-center justify-between gap-2 lg:justify-end">
-            <div className="flex items-center rounded-lg border bg-background p-0.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
+            <div className="flex items-center rounded-lg border bg-card p-0.5 shadow-2xs">
               <Button
+                type="button"
                 variant="ghost"
-                size="icon"
+                size="icon-sm"
                 className="h-8 w-8"
                 onClick={goToPreviousWeek}
                 aria-label="Previous week"
@@ -359,16 +282,18 @@ export default function MealsPage() {
                 <ChevronLeft className="h-4 w-4" />
               </Button>
               <Button
+                type="button"
                 variant="ghost"
                 size="sm"
-                className="h-8 px-2.5 text-xs"
+                className="h-8 px-2.5 text-xs font-medium"
                 onClick={goToCurrentWeek}
               >
                 Today
               </Button>
               <Button
+                type="button"
                 variant="ghost"
-                size="icon"
+                size="icon-sm"
                 className="h-8 w-8"
                 onClick={goToNextWeek}
                 aria-label="Next week"
@@ -377,9 +302,23 @@ export default function MealsPage() {
               </Button>
             </div>
 
-            <div className="min-w-[165px] text-right text-sm font-medium">
+            <span className="tabular-nums text-xs font-medium text-muted-foreground sm:text-sm">
               {formatWeekRangeLabel(weekStart)}
-            </div>
+            </span>
+
+            {selectedCalendar && (
+              <Button
+                type="button"
+                size="sm"
+                onClick={() =>
+                  handleOpenAddMeal(formatUtcDate(new Date()), "LUNCH")
+                }
+                className="h-9 gap-1.5"
+              >
+                <Plus className="h-4 w-4" />
+                <span>Add meal</span>
+              </Button>
+            )}
           </div>
         </div>
 
@@ -397,8 +336,8 @@ export default function MealsPage() {
             <CardHeader className="text-center">
               <CardTitle>No meal calendar yet</CardTitle>
               <CardDescription>
-                Create a private calendar or a shared family calendar to start
-                planning your week.
+                Create a private calendar for yourself or a shared family
+                calendar to start planning your week.
               </CardDescription>
             </CardHeader>
             <CardContent className="flex justify-center pb-8">
@@ -412,7 +351,7 @@ export default function MealsPage() {
             </CardContent>
           </Card>
         )}
-      </main>
+      </div>
 
       {/* Dialogs */}
       <CreateCalendarDialog
@@ -452,7 +391,7 @@ export default function MealsPage() {
               <Label htmlFor="household-name">Family / Household name</Label>
               <Input
                 id="household-name"
-                placeholder="e.g. Smith Family"
+                placeholder="e.g. Family Home"
                 value={householdName}
                 onChange={(e) => setHouseholdName(e.target.value)}
               />
@@ -475,6 +414,6 @@ export default function MealsPage() {
           </form>
         </DialogContent>
       </Dialog>
-    </div>
+    </AppShell>
   );
 }
