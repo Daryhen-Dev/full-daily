@@ -1,9 +1,12 @@
 import { NextRequest } from "next/server";
+import { z } from "zod";
 import { handleApiError } from "@/lib/api/errors";
 import { ok } from "@/lib/api/response";
 import { authenticateRequest } from "@/lib/auth/session";
 import { addHouseholdMemberSchema } from "@/modules/core/core.schemas";
 import { addHouseholdMember } from "@/modules/core/core.service";
+
+const uuidParamSchema = z.string().uuid("Invalid household ID");
 
 export async function POST(
   request: NextRequest,
@@ -11,7 +14,8 @@ export async function POST(
 ) {
   try {
     const auth = await authenticateRequest(request);
-    const { householdId } = await context.params;
+    const { householdId: rawHouseholdId } = await context.params;
+    const householdId = uuidParamSchema.parse(rawHouseholdId);
     const body = await request.json();
     const input = addHouseholdMemberSchema.parse(body);
     const member = await addHouseholdMember(auth.sub, householdId, input);

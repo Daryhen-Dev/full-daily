@@ -19,10 +19,10 @@
 
 ## Tasks
 
-- [ ] **T1** (`S1`, `S2`) — Route: inline — Project scaffold (Next.js + Bun + shadcn/ui), Docker (`postgres` + `chartdb`), Prisma multi-schema (`core`, `meals`), seed, `/api/v1/health`, `docs/database-diagrams.md`. Commit: pending.
-- [ ] **T2** (`S3`, `S4`) — Route: inline — Decoupled `core` Auth (Web cookies + Android Bearer JWT/refresh tokens) & Households API (`/api/v1/auth/*`, `/api/v1/households/*`) + tests. Commit: pending.
-- [ ] **T3** (`S3`, `S4`, `S5`) — Route: inline — Weekly Meal Calendar API (`/api/v1/meals/*`) with Private vs Household authorization + tests. Commit: pending.
-- [ ] **T4** (`S1`, `S5`, `S6`) — Route: inline — Auth pages (`/login`, `/register`) & Weekly Meal Calendar UI (`/meals`) with Zustand + RHF + Zod + shadcn/ui + end-to-end verification. Commit: pending.
+- [x] **T1** (`S1`, `S2`) — Route: inline — Project scaffold (Next.js + Bun + shadcn/ui), Docker (`postgres` + `chartdb`), Prisma multi-schema (`core`, `meals`), seed, `/api/v1/health`, `docs/database-diagrams.md`. Commit: `bc676ae`. Risk: none (dev infrastructure/bootstrap).
+- [x] **T2** (`S3`, `S4`) — Route: inline — Decoupled `core` Auth (Web cookies + Android Bearer JWT/refresh tokens) & Households API (`/api/v1/auth/*`, `/api/v1/households/*`) + tests. Commit: `47b657c`. Risk: item 2 (authentication, JWT/refresh token rotation, household membership guards).
+- [x] **T3** (`S3`, `S4`, `S5`) — Route: inline — Weekly Meal Calendar API (`/api/v1/meals/*`) with Private vs Household authorization + tests. Commit: `17591cd`. Risk: item 2 (private vs household meal calendar authorization).
+- [x] **T4** (`S1`, `S5`, `S6`) — Route: inline — Auth pages (`/login`, `/register`) & Weekly Meal Calendar UI (`/meals`) with Zustand + RHF + Zod + shadcn/ui + API hardening + end-to-end verification (`bun test` 10/10, `tsc`, `eslint`, `next build`, live smoke check on `:3005`, ChartDB HTTP 200 on `:8085`). Commit: pending-head. Risk: item 2 (JWT prod secret guard & UUID param validation).
 
 ## Log
 

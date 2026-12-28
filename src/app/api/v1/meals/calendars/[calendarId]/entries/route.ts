@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { z } from "zod";
 import { BadRequestError, handleApiError } from "@/lib/api/errors";
 import { ok } from "@/lib/api/response";
 import { authenticateRequest } from "@/lib/auth/session";
@@ -12,13 +13,16 @@ import {
 } from "@/modules/meals/meals.service";
 import { getMondayIsoDate } from "@/modules/meals/week-utils";
 
+const calendarIdSchema = z.string().uuid("Invalid calendar ID");
+
 export async function GET(
   request: NextRequest,
   context: { params: Promise<{ calendarId: string }> }
 ) {
   try {
     const auth = await authenticateRequest(request);
-    const { calendarId } = await context.params;
+    const { calendarId: rawCalendarId } = await context.params;
+    const calendarId = calendarIdSchema.parse(rawCalendarId);
     const rawWeekStart = request.nextUrl.searchParams.get("weekStart");
 
     let weekStart = getMondayIsoDate();
@@ -43,7 +47,8 @@ export async function POST(
 ) {
   try {
     const auth = await authenticateRequest(request);
-    const { calendarId } = await context.params;
+    const { calendarId: rawCalendarId } = await context.params;
+    const calendarId = calendarIdSchema.parse(rawCalendarId);
     const body = await request.json();
     const input = createMealEntrySchema.parse(body);
     const entry = await createMealEntry(auth.sub, calendarId, input);

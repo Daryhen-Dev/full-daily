@@ -12,10 +12,18 @@ const ACCESS_TOKEN_TTL = "15m";
 export const REFRESH_TOKEN_TTL_DAYS = 30;
 
 function getAccessSecret(): Uint8Array {
-  const secret =
-    process.env.JWT_ACCESS_SECRET ||
-    "full-daily-dev-access-secret-min-32-chars";
-  return new TextEncoder().encode(secret);
+  const secret = process.env.JWT_ACCESS_SECRET;
+  if (process.env.NODE_ENV === "production") {
+    if (!secret || secret.length < 32) {
+      throw new Error(
+        "JWT_ACCESS_SECRET must be set to at least 32 characters in production"
+      );
+    }
+    return new TextEncoder().encode(secret);
+  }
+  return new TextEncoder().encode(
+    secret || "full-daily-dev-access-secret-min-32-chars"
+  );
 }
 
 export async function signAccessToken(
