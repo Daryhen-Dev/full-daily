@@ -2,24 +2,25 @@
 
 Full Daily separates PostgreSQL into domain schemas (`core`, `meals`, and later `expenses`, `activities`), mirroring SQL Server Database Diagrams so each module can be inspected independently.
 
-## 1. Visual Diagrams with ChartDB (Docker)
+## 1. Visual Diagrams with ChartDB (Docker) — One Command
 
-ChartDB is included in `docker-compose.yml` and runs at:
+ChartDB runs 100% in your browser at **`http://localhost:8085`** (it does not connect directly over TCP to PostgreSQL). Instead, it imports a single JSON snapshot of your database schema.
 
-- **URL**: `http://localhost:8085`
+### Quick 3-step workflow
 
-### Import your live PostgreSQL schemas into ChartDB
-
-1. Make sure Docker containers are running:
+1. Export the live PostgreSQL metadata (this also copies the JSON straight to your clipboard):
    ```bash
-   docker compose up -d
+   # All schemas (core + meals)
+   bun run db:chartdb
+
+   # Or one separate diagram per module (like SQL Server Database Diagrams):
+   bun run db:chartdb core
+   bun run db:chartdb meals
    ```
-2. Open `http://localhost:8085` and click **New Diagram** -> **Import from Database** -> **PostgreSQL**.
-3. ChartDB displays a metadata SQL query. Run that query against your local Postgres container (`localhost:5434`, database `fulldaily`, user `fulldaily`) using DBeaver or `psql`:
-   ```bash
-   docker exec -i full-daily-postgres psql -U fulldaily -d fulldaily -t -A -c "<PASTE_CHARTDB_QUERY>"
-   ```
-4. Paste the JSON output into ChartDB to get an interactive visual diagram where you can filter and organize tables by schema (`core`, `meals`).
+2. Open **`http://localhost:8085`** in your browser -> click **New Diagram** -> select **PostgreSQL**.
+3. Skip running the SQL manually — go straight to the JSON input box, press **`Ctrl + V`** (or copy from `docs/chartdb-import.json`), and click **Import**.
+
+Re-run `bun run db:chartdb` whenever you add a new Prisma migration.
 
 ## 2. Visual Diagrams + SQL Client with DBeaver (Optional, SSMS-style)
 
