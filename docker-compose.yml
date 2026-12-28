@@ -17,14 +17,32 @@ services:
       timeout: 5s
       retries: 10
 
-  chartdb:
-    image: ghcr.io/chartdb/chartdb:latest
-    container_name: full-daily-chartdb
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: full-daily-pgadmin
     restart: unless-stopped
     ports:
-      - "8085:80"
+      - "127.0.0.1:5050:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
     environment:
-      DISABLE_ANALYTICS: "true"
+      PGADMIN_DEFAULT_EMAIL: pgadmin@local.dev
+      PGADMIN_DEFAULT_PASSWORD: pgadmin_dev_password
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+      PG_USER: ${POSTGRES_USER:-fulldaily}
+      PG_PASSWORD: ${POSTGRES_PASSWORD:-fulldaily_dev_password}
+    volumes:
+      - full_daily_pgadmin_data:/var/lib/pgadmin
+      - ./docker/pgadmin/servers.json:/pgadmin4/servers.json:ro
+    entrypoint: >
+      /bin/sh -c "
+      printf 'postgres:5432:*:%s:%s\n' \"$$PG_USER\" \"$$PG_PASSWORD\" > /var/lib/pgadmin/.pgpass &&
+      chmod 600 /var/lib/pgadmin/.pgpass &&
+      exec /entrypoint.sh
+      "
 
 volumes:
   full_daily_pgdata:
+  full_daily_pgadmin_data:

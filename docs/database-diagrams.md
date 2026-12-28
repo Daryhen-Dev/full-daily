@@ -2,29 +2,27 @@
 
 Full Daily separates PostgreSQL into domain schemas (`core`, `meals`, and later `expenses`, `activities`), mirroring SQL Server Database Diagrams so each module can be inspected independently.
 
-## 1. Visual Diagrams with ChartDB (Docker) — One Command
+## 1. Live Visual ER Diagrams with pgAdmin 4 (Docker)
 
-ChartDB runs 100% in your browser at **`http://localhost:8085`** (it does not connect directly over TCP to PostgreSQL). Instead, it imports a single JSON snapshot of your database schema.
+pgAdmin 4 is included in `docker-compose.yml` and runs locally at:
 
-### Quick 3-step workflow
+- **URL**: `http://localhost:5050` (localhost-only, single-user dev mode — no login wall, pre-connected to `fulldaily`).
 
-1. Export the live PostgreSQL metadata (this also copies the JSON straight to your clipboard):
+### Open an ER Diagram per module
+
+1. Make sure Docker containers are running:
    ```bash
-   # All schemas (core + meals)
-   bun run db:chartdb
-
-   # Or one separate diagram per module (like SQL Server Database Diagrams):
-   bun run db:chartdb core
-   bun run db:chartdb meals
+   docker compose up -d
    ```
-2. Open **`http://localhost:8085`** in your browser -> click **New Diagram** -> select **PostgreSQL**.
-3. Skip running the SQL manually — go straight to the JSON input box, press **`Ctrl + V`** (or copy from `docs/chartdb-import.json`), and click **Import**.
+2. Open **`http://localhost:5050`**.
+3. In the left sidebar, expand **Full Daily -> Full Daily (PostgreSQL) -> Databases -> fulldaily -> Schemas**.
+4. Right-click **`core`** or **`meals`** -> **ERD For Schema** (or right-click **`fulldaily`** -> **ERD For Database** to see all schemas together).
 
-Re-run `bun run db:chartdb` whenever you add a new Prisma migration.
+Because pgAdmin 4 reads live from PostgreSQL, any new Prisma migration (`bunx prisma migrate dev`) shows up immediately on refresh — no manual exports or imports required.
 
-## 2. Visual Diagrams + SQL Client with DBeaver (Optional, SSMS-style)
+## 2. Optional Desktop Client (DBeaver Community)
 
-Connect DBeaver Community to PostgreSQL using:
+If you also want a desktop SQL client, connect to PostgreSQL using:
 
 | Setting | Value |
 |---|---|
@@ -33,5 +31,3 @@ Connect DBeaver Community to PostgreSQL using:
 | Database | `fulldaily` |
 | Username | `fulldaily` |
 | Password | `fulldaily_dev_password` |
-
-Inside DBeaver, expand **Databases -> fulldaily -> Schemas -> `core` / `meals`**, right-click any schema or create a **Custom ER Diagram** (`ER Diagrams -> Create New ER Diagram`) and drag only the tables for one module onto the canvas.

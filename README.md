@@ -20,5 +20,5 @@ bun run dev
 ```
 
 - Web & API: `http://localhost:3000`
-- ChartDB (Visual ER Diagrams): `http://localhost:8085`
+- pgAdmin 4 (Live Visual ER Diagrams): `http://localhost:5050`
 - PostgreSQL: `localhost:5434` (see `.env.example`)

@@ -9,8 +9,7 @@
     "lint": "eslint",
     "db:migrate": "bunx prisma migrate dev",
     "db:generate": "bunx prisma generate",
-    "db:seed": "bun run prisma/seed.ts",
-    "db:chartdb": "bun run scripts/export-chartdb.ts"
+    "db:seed": "bun run prisma/seed.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
