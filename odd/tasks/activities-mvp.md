@@ -1,0 +1,29 @@
+# Activities Module MVP
+- **Objective**: Implement personal and family Activities module (`activity_lists`, `activity_categories`, `activities`) in `public` via `prisma db push`, decoupled REST API (`/api/v1/activities/*`), mobile-first Spanish UI with shared Sidebar navigation, and updated pgAdmin ER diagrams.
+- **Branch**: `feat/activities-mvp` | **Delivery strategy**: `ask-on-risk` | **Test runner**: `bun test` | **Engram mirror**: `pending`
+
+## Specs
+
+- **S1 (Prisma Workflow)**: "vamos con tu recomendación pero tu siempre vas hacer los comandos de prisma."
+  - Acceptance: Schema synced via `bunx prisma db push && bunx prisma generate` (no new migration folders created during this dev phase).
+- **S2 (Mandatory Fields & Priorities)**: "Las actividades tocaria categorizar, por ejemplo, ejercicio, tareas y otras cosas..." / "Las activiades con List_id y category_id no son opcionales. Debemos tener 3 tipos de prioridades, fecha y hora debe sern tambien obligatorias"
+  - Acceptance: `activities` enforces NOT NULL `list_id`, NOT NULL `category_id`, 3-level `ActivityPriority` (`LOW`, `MEDIUM`, `HIGH`), and NOT NULL `scheduled_at` (date + time) in both PostgreSQL/Prisma and Zod.
+- **S3 (Private vs Household Security & Android-Ready API)**:
+  - Acceptance: `/api/v1/activities/{lists,categories,lists/[listId]/items,items/[activityId]}` enforce `PRIVATE` vs `HOUSEHOLD` access, prevent cross-tenant private `category_id` attachment, validate UUID route params, and support Web cookies + Bearer JWT.
+- **S4 (Mobile-First Spanish UI & Shared Sidebar)**:
+  - Acceptance: `AppShell` supports seamless navigation between `/meals` and `/activities` (desktop sidebar, mobile Sheet drawer, mobile bottom bar); all UI labels and Zod form errors in neutral Spanish; 0px horizontal overflow at 375px.
+- **S5 (ER Diagrams & Verification)**:
+  - Acceptance: `activities.pgerd` and updated `full-daily-all.pgerd` saved in `docs/erd/` and pgAdmin storage; `bun test`, `tsc`, `eslint`, `next build`, `impeccable detect`, visual QA, and independent security verifier pass.
+
+## Tasks
+
+- [ ] **T1** (`S1`, `S2`) — Route: inline — `prisma/schema/activities.prisma` + `core.prisma` relations + `prisma db push` + `seed.ts`. Commit: pending.
+- [ ] **T2** (`S2`, `S3`) — Route: inline — `/api/v1/activities/*` schemas, service with list/category/assignee guards, route handlers, and `activities.test.ts`. Commit: pending.
+- [ ] **T3** (`S4`) — Route: inline — Reusable `AppShell` navigation + Zustand `activities-store.ts` + mobile-first Spanish `/activities` UI & RHF/Zod dialogs. Commit: pending.
+- [ ] **T4** (`S5`) — Route: inline — `activities.pgerd` & `full-daily-all.pgerd` + full checks + visual QA + independent security verification. Commit: pending.
+
+## Log
+
+- **L1 (2026-12-28)**: "hacer cual crees que seria el mas sencillo de implementar y cual seria el plan"
+- **L2 (2026-12-28)**: "Las actividades tocaria categorizar, por ejemplo, ejercicio, tareas y otras cosas... por cierto es buena idea haer migraciones? o creamos la tablas con sql puro y cuando este casi terminado el sistema pasamos a migraciones, porque ahora estamos en las fases iniciales y llenarme de migraciones no me agrada mucho esa idea"
+- **L3 (2026-12-28)**: "vamos con tu recomendación pero tu siempre vas hacer los comandos de prisma. Las activiades con List_id y category_id no son opcionales. Debemos tener 3 tipos de prioridades, fecha y hora debe sern tambien obligatorias"

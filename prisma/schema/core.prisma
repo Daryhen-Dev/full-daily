@@ -34,6 +34,10 @@ model User {
   ownedRecipes        Recipe[]              @relation("RecipeOwner")
   createdMealEntries  MealEntry[]           @relation("MealEntryCreator")
   assignedMealEntries MealEntry[]           @relation("MealEntryCook")
+  ownedActivityLists  ActivityList[]        @relation("ActivityListOwner")
+  ownedActivityCats   ActivityCategory[]    @relation("ActivityCategoryOwner")
+  createdActivities   Activity[]            @relation("ActivityCreator")
+  assignedActivities  Activity[]            @relation("ActivityAssignee")
 
   @@map("users")
 }
@@ -59,11 +63,13 @@ model Household {
   createdById String   @map("created_by_id") @db.Uuid
   createdAt   DateTime @default(now()) @map("created_at")
 
-  createdBy     User                  @relation("HouseholdCreator", fields: [createdById], references: [id], onDelete: Restrict)
-  members       HouseholdMember[]
-  invitations   HouseholdInvitation[]
-  mealCalendars MealCalendar[]
-  recipes       Recipe[]
+  createdBy          User                  @relation("HouseholdCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  members            HouseholdMember[]
+  invitations        HouseholdInvitation[]
+  mealCalendars      MealCalendar[]
+  recipes            Recipe[]
+  activityLists      ActivityList[]
+  activityCategories ActivityCategory[]
 
   @@map("households")
 }
