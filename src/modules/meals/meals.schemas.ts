@@ -6,31 +6,31 @@ export const visibilitySchema = z.enum(["PRIVATE", "HOUSEHOLD"]);
 
 export const isoDateSchema = z
   .string()
-  .refine(isValidIsoDate, "Date must be a valid YYYY-MM-DD value");
+  .refine(isValidIsoDate, "La fecha debe tener un formato válido (AAAA-MM-DD)");
 
 export const createCalendarSchema = z
   .object({
     name: z
       .string()
       .trim()
-      .min(2, "Calendar name must be at least 2 characters")
-      .max(100, "Calendar name is too long"),
+      .min(2, "El nombre del calendario debe tener al menos 2 caracteres")
+      .max(100, "El nombre del calendario es demasiado largo"),
     visibility: visibilitySchema.default("PRIVATE"),
-    householdId: z.string().uuid("Invalid household ID").nullable().optional(),
+    householdId: z.string().uuid("ID de grupo familiar inválido").nullable().optional(),
   })
   .superRefine((data, ctx) => {
     if (data.visibility === "HOUSEHOLD" && !data.householdId) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["householdId"],
-        message: "Household is required for a shared household calendar",
+        message: "Selecciona un grupo familiar para un calendario compartido",
       });
     }
     if (data.visibility === "PRIVATE" && data.householdId) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["householdId"],
-        message: "Private calendars cannot belong to a household",
+        message: "Los calendarios privados no pueden pertenecer a un grupo familiar",
       });
     }
   });
@@ -42,17 +42,17 @@ export const createMealEntrySchema = z
     customTitle: z
       .string()
       .trim()
-      .max(140, "Meal title is too long")
+      .max(140, "El nombre de la comida es demasiado largo")
       .nullable()
       .optional(),
-    recipeId: z.string().uuid("Invalid recipe ID").nullable().optional(),
+    recipeId: z.string().uuid("ID de receta inválido").nullable().optional(),
     notes: z
       .string()
       .trim()
-      .max(500, "Notes are too long")
+      .max(500, "Las notas son demasiado largas")
       .nullable()
       .optional(),
-    assignedCookId: z.string().uuid("Invalid user ID").nullable().optional(),
+    assignedCookId: z.string().uuid("ID de usuario inválido").nullable().optional(),
   })
   .superRefine((data, ctx) => {
     const hasTitle = Boolean(data.customTitle && data.customTitle.length > 0);
@@ -61,7 +61,7 @@ export const createMealEntrySchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["customTitle"],
-        message: "Provide a meal title or select a recipe",
+        message: "Ingresa el nombre de la comida o selecciona una receta",
       });
     }
   });
@@ -73,21 +73,21 @@ export const updateMealEntrySchema = z
     customTitle: z
       .string()
       .trim()
-      .max(140, "Meal title is too long")
+      .max(140, "El nombre de la comida es demasiado largo")
       .nullable()
       .optional(),
-    recipeId: z.string().uuid("Invalid recipe ID").nullable().optional(),
+    recipeId: z.string().uuid("ID de receta inválido").nullable().optional(),
     notes: z
       .string()
       .trim()
-      .max(500, "Notes are too long")
+      .max(500, "Las notas son demasiado largas")
       .nullable()
       .optional(),
-    assignedCookId: z.string().uuid("Invalid user ID").nullable().optional(),
+    assignedCookId: z.string().uuid("ID de usuario inválido").nullable().optional(),
   })
   .refine(
     (data) => Object.keys(data).length > 0,
-    "At least one field must be provided for update"
+    "Debe proporcionarse al menos un campo para actualizar"
   );
 
 export type MealTypeValue = z.infer<typeof mealTypeSchema>;

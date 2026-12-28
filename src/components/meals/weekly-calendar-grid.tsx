@@ -14,21 +14,21 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const MEAL_SLOTS: { type: MealTypeValue; label: string; dotClass: string }[] = [
-  { type: "BREAKFAST", label: "Breakfast", dotClass: "bg-amber-500" },
-  { type: "LUNCH", label: "Lunch", dotClass: "bg-emerald-600" },
-  { type: "SNACK", label: "Snack", dotClass: "bg-sky-500" },
-  { type: "DINNER", label: "Dinner", dotClass: "bg-violet-500" },
+  { type: "BREAKFAST", label: "Desayuno", dotClass: "bg-amber-500" },
+  { type: "LUNCH", label: "Almuerzo", dotClass: "bg-emerald-600" },
+  { type: "SNACK", label: "Merienda", dotClass: "bg-sky-500" },
+  { type: "DINNER", label: "Cena", dotClass: "bg-violet-500" },
 ];
 
-const DAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const DAY_SHORT = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 const DAY_FULL = [
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-  "Sunday",
+  "Lunes",
+  "Martes",
+  "Miércoles",
+  "Jueves",
+  "Viernes",
+  "Sábado",
+  "Domingo",
 ];
 
 interface WeeklyCalendarGridProps {
@@ -71,8 +71,8 @@ export function WeeklyCalendarGrid({
 
   const activeDayDateObj = parseUtcDate(activeDayIso);
   const activeDayLabel = `${DAY_FULL[activeDayIndex]}, ${activeDayDateObj.toLocaleDateString(
-    "en-US",
-    { month: "short", day: "numeric", timeZone: "UTC" }
+    "es-ES",
+    { day: "numeric", month: "short", timeZone: "UTC" }
   )}`;
 
   return (
@@ -84,7 +84,7 @@ export function WeeklyCalendarGrid({
         {/* 7-day selector strip */}
         <div
           role="tablist"
-          aria-label="Days of the week"
+          aria-label="Días de la semana"
           className="grid grid-cols-7 gap-1 rounded-xl border bg-card p-1.5 shadow-2xs"
         >
           {weekDates.map((isoDate, idx) => {
@@ -135,7 +135,7 @@ export function WeeklyCalendarGrid({
           </h2>
           <span className="tabular-nums text-xs text-muted-foreground">
             {countEntriesForDay(activeDayIso)}{" "}
-            {countEntriesForDay(activeDayIso) === 1 ? "meal" : "meals"}
+            {countEntriesForDay(activeDayIso) === 1 ? "comida" : "comidas"}
           </span>
         </div>
 
@@ -165,7 +165,7 @@ export function WeeklyCalendarGrid({
                     className="h-8 gap-1 px-2.5 text-xs text-primary hover:bg-primary/10 hover:text-primary"
                   >
                     <Plus className="h-3.5 w-3.5" />
-                    Add
+                    Agregar
                   </Button>
                 </div>
 
@@ -177,7 +177,7 @@ export function WeeklyCalendarGrid({
                     onClick={() => onAddMeal(activeDayIso, slot.type)}
                     className="flex min-h-[44px] w-full items-center justify-center rounded-lg border border-dashed border-border/80 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:bg-accent/40 hover:text-foreground"
                   >
-                    Plan {slot.label.toLowerCase()}
+                    Planificar {slot.label.toLowerCase()}
                   </button>
                 ) : (
                   <div className="space-y-2">
@@ -225,12 +225,12 @@ export function WeeklyCalendarGrid({
           {/* Day headers */}
           <div className="grid grid-cols-[118px_repeat(7,minmax(0,1fr))] border-b bg-muted/40">
             <div className="flex items-center px-3.5 py-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              Meal
+              Comida
             </div>
             {weekDates.map((isoDate, idx) => {
               const d = parseUtcDate(isoDate);
               const dayNum = d.getUTCDate();
-              const monthShort = d.toLocaleString("en-US", {
+              const monthShort = d.toLocaleString("es-ES", {
                 month: "short",
                 timeZone: "UTC",
               });
@@ -335,7 +335,7 @@ export function WeeklyCalendarGrid({
                       className="h-7 w-full justify-center gap-1 text-xs text-muted-foreground opacity-50 transition-opacity group-hover:opacity-100 hover:text-foreground"
                     >
                       <Plus className="h-3.5 w-3.5" />
-                      <span>Add</span>
+                      <span>Agregar</span>
                     </Button>
                   </div>
                 );

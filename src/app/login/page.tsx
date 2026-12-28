@@ -55,7 +55,9 @@ export default function LoginPage() {
       router.push("/meals");
       router.refresh();
     } catch (err) {
-      setServerError(err instanceof Error ? err.message : "Unable to sign in");
+      setServerError(
+        err instanceof Error ? err.message : "No se pudo iniciar sesión"
+      );
     }
   };
 
@@ -72,7 +74,7 @@ export default function LoginPage() {
           variant="ghost"
           size="icon"
           onClick={() => setThemeOpen(true)}
-          aria-label="Choose color theme"
+          aria-label="Elegir tema de color"
         >
           <Palette className="h-4 w-4" />
         </Button>
@@ -85,10 +87,11 @@ export default function LoginPage() {
             <CalendarDays className="h-5 w-5" />
           </div>
           <CardTitle className="text-2xl font-semibold tracking-tight">
-            Sign in to Full Daily
+            Iniciar sesión en Full Daily
           </CardTitle>
           <CardDescription>
-            Manage your weekly meal calendar, family plans, and personal tools.
+            Organiza tu calendario semanal de comidas, planes familiares y
+            herramientas personales.
           </CardDescription>
         </CardHeader>
 
@@ -101,11 +104,11 @@ export default function LoginPage() {
             )}
 
             <div className="space-y-1.5">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">Correo electrónico</Label>
               <Input
                 id="email"
                 type="email"
-                placeholder="you@example.com"
+                placeholder="correo@ejemplo.com"
                 autoComplete="email"
                 className="h-10"
                 {...register("email")}
@@ -118,7 +121,7 @@ export default function LoginPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">Contraseña</Label>
               <Input
                 id="password"
                 type="password"
@@ -142,13 +145,13 @@ export default function LoginPage() {
               {isSubmitting && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               )}
-              Sign in
+              Iniciar sesión
             </Button>
 
             {process.env.NODE_ENV !== "production" && (
               <div className="rounded-lg border bg-muted/60 p-3 text-xs text-muted-foreground">
                 <div className="flex items-center justify-between gap-2">
-                  <span>Seeded demo account available</span>
+                  <span>Cuenta demo precargada disponible</span>
                   <Button
                     type="button"
                     variant="outline"
@@ -156,7 +159,7 @@ export default function LoginPage() {
                     className="h-7 text-xs"
                     onClick={fillDemoCredentials}
                   >
-                    Fill demo
+                    Cargar demo
                   </Button>
                 </div>
               </div>
@@ -165,12 +168,12 @@ export default function LoginPage() {
 
           <CardFooter className="flex justify-center border-t pt-4 text-sm text-muted-foreground">
             <span>
-              New to Full Daily?{" "}
+              ¿Aún no tienes cuenta?{" "}
               <Link
                 href="/register"
                 className="font-medium text-primary hover:underline"
               >
-                Create an account
+                Crear cuenta
               </Link>
             </span>
           </CardFooter>

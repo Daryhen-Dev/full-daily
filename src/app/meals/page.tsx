@@ -54,12 +54,12 @@ function formatWeekRangeLabel(weekStart: string): string {
   const start = parseUtcDate(weekStart);
   const end = parseUtcDate(addDaysIsoDate(weekStart, 6));
   const fmt: Intl.DateTimeFormatOptions = {
-    month: "short",
     day: "numeric",
+    month: "short",
     timeZone: "UTC",
   };
-  return `${start.toLocaleDateString("en-US", fmt)} – ${end.toLocaleDateString(
-    "en-US",
+  return `${start.toLocaleDateString("es-ES", fmt)} – ${end.toLocaleDateString(
+    "es-ES",
     { ...fmt, year: "numeric" }
   )}`;
 }
@@ -172,7 +172,7 @@ export default function MealsPage() {
   const handleCreateHousehold = async (e: React.FormEvent) => {
     e.preventDefault();
     if (householdName.trim().length < 2) {
-      setHouseholdError("Household name must be at least 2 characters");
+      setHouseholdError("El nombre del grupo debe tener al menos 2 caracteres");
       return;
     }
     setHouseholdSubmitting(true);
@@ -187,7 +187,7 @@ export default function MealsPage() {
       await loadSessionAndCalendars();
     } catch (err) {
       setHouseholdError(
-        err instanceof Error ? err.message : "Failed to create household"
+        err instanceof Error ? err.message : "No se pudo crear el grupo familiar"
       );
     } finally {
       setHouseholdSubmitting(false);
@@ -243,7 +243,7 @@ export default function MealsPage() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="hidden lg:flex items-center gap-3 min-w-0">
             <h1 className="truncate text-xl font-semibold tracking-tight">
-              {selectedCalendar?.name ?? "Weekly Meal Planner"}
+              {selectedCalendar?.name ?? "Planificador semanal de comidas"}
             </h1>
             {selectedCalendar && (
               <Badge
@@ -257,12 +257,12 @@ export default function MealsPage() {
                 {selectedCalendar.visibility === "HOUSEHOLD" ? (
                   <>
                     <Users className="h-3 w-3" />
-                    {selectedCalendar.householdName ?? "Family Shared"}
+                    {selectedCalendar.householdName ?? "Compartido con familia"}
                   </>
                 ) : (
                   <>
                     <Lock className="h-3 w-3" />
-                    Private
+                    Privado
                   </>
                 )}
               </Badge>
@@ -277,7 +277,7 @@ export default function MealsPage() {
                 size="icon-sm"
                 className="h-8 w-8"
                 onClick={goToPreviousWeek}
-                aria-label="Previous week"
+                aria-label="Semana anterior"
               >
                 <ChevronLeft className="h-4 w-4" />
               </Button>
@@ -288,7 +288,7 @@ export default function MealsPage() {
                 className="h-8 px-2.5 text-xs font-medium"
                 onClick={goToCurrentWeek}
               >
-                Today
+                Hoy
               </Button>
               <Button
                 type="button"
@@ -296,7 +296,7 @@ export default function MealsPage() {
                 size="icon-sm"
                 className="h-8 w-8"
                 onClick={goToNextWeek}
-                aria-label="Next week"
+                aria-label="Semana siguiente"
               >
                 <ChevronRight className="h-4 w-4" />
               </Button>
@@ -316,7 +316,7 @@ export default function MealsPage() {
                 className="h-9 gap-1.5"
               >
                 <Plus className="h-4 w-4" />
-                <span>Add meal</span>
+                <span>Agregar comida</span>
               </Button>
             )}
           </div>
@@ -334,10 +334,10 @@ export default function MealsPage() {
         ) : (
           <Card className="border-dashed">
             <CardHeader className="text-center">
-              <CardTitle>No meal calendar yet</CardTitle>
+              <CardTitle>Aún no tienes un calendario de comidas</CardTitle>
               <CardDescription>
-                Create a private calendar for yourself or a shared family
-                calendar to start planning your week.
+                Crea un calendario privado o compartido con tu familia para
+                empezar a organizar tu semana.
               </CardDescription>
             </CardHeader>
             <CardContent className="flex justify-center pb-8">
@@ -346,7 +346,7 @@ export default function MealsPage() {
                 className="gap-1.5"
               >
                 <Plus className="h-4 w-4" />
-                Create your first calendar
+                Crear tu primer calendario
               </Button>
             </CardContent>
           </Card>
@@ -375,10 +375,10 @@ export default function MealsPage() {
       <Dialog open={createHouseholdOpen} onOpenChange={setCreateHouseholdOpen}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle>Create family household</DialogTitle>
+            <DialogTitle>Crear grupo familiar</DialogTitle>
             <DialogDescription>
-              Households let you share meal calendars with family members while
-              keeping personal items private.
+              Los grupos familiares permiten compartir calendarios de comidas
+              mientras mantienes tus elementos personales en privado.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleCreateHousehold} className="space-y-4">
@@ -388,10 +388,10 @@ export default function MealsPage() {
               </div>
             )}
             <div className="space-y-1.5">
-              <Label htmlFor="household-name">Family / Household name</Label>
+              <Label htmlFor="household-name">Nombre del grupo familiar</Label>
               <Input
                 id="household-name"
-                placeholder="e.g. Family Home"
+                placeholder="Ej. Casa Familiar"
                 value={householdName}
                 onChange={(e) => setHouseholdName(e.target.value)}
               />
@@ -402,13 +402,13 @@ export default function MealsPage() {
                 variant="outline"
                 onClick={() => setCreateHouseholdOpen(false)}
               >
-                Cancel
+                Cancelar
               </Button>
               <Button type="submit" disabled={householdSubmitting}>
                 {householdSubmitting && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 )}
-                Create
+                Crear
               </Button>
             </DialogFooter>
           </form>

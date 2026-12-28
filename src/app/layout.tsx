@@ -15,9 +15,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Full Daily — Family & Personal Planner",
+  title: "Full Daily — Planificador Personal y Familiar",
   description:
-    "Organize weekly family meals, personal expenses, and daily activities in one place.",
+    "Organiza tu calendario semanal de comidas, gastos personales y actividades diarias en un solo lugar.",
 };
 
 const themeInitScript = `
@@ -34,7 +34,7 @@ const themeInitScript = `
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="es"
       data-theme="terracotta"
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}

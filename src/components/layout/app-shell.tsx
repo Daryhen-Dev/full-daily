@@ -53,11 +53,11 @@ interface AppShellProps {
 }
 
 const NAV_ITEMS = [
-  { id: "meals", label: "Meals", icon: CalendarDays, active: true, soon: false },
-  { id: "expenses", label: "Expenses", icon: Wallet, active: false, soon: true },
+  { id: "meals", label: "Comidas", icon: CalendarDays, active: true, soon: false },
+  { id: "expenses", label: "Gastos", icon: Wallet, active: false, soon: true },
   {
     id: "activities",
-    label: "Activities",
+    label: "Actividades",
     icon: CheckSquare,
     active: false,
     soon: true,
@@ -104,7 +104,7 @@ export function AppShell({
                   Full Daily
                 </div>
                 <div className="truncate text-[11px] text-muted-foreground">
-                  Personal &amp; Family
+                  Personal y Familiar
                 </div>
               </div>
             )}
@@ -116,7 +116,7 @@ export function AppShell({
               variant="ghost"
               size="icon-sm"
               onClick={() => setCollapsed(true)}
-              aria-label="Collapse sidebar"
+              aria-label="Contraer barra lateral"
               className="text-muted-foreground hover:text-sidebar-foreground"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -133,7 +133,7 @@ export function AppShell({
                 variant="ghost"
                 size="icon-sm"
                 onClick={() => setCollapsed(false)}
-                aria-label="Expand sidebar"
+                aria-label="Expandir barra lateral"
                 className="text-muted-foreground hover:text-sidebar-foreground"
               >
                 <ChevronRight className="h-4 w-4" />
@@ -145,7 +145,7 @@ export function AppShell({
           <div className="space-y-1">
             {showLabels && (
               <div className="px-2 pb-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                Modules
+                Módulos
               </div>
             )}
             {NAV_ITEMS.map((item) => {
@@ -177,7 +177,7 @@ export function AppShell({
                       variant="outline"
                       className="h-5 px-1.5 text-[10px] font-normal"
                     >
-                      Soon
+                      Pronto
                     </Badge>
                   )}
                 </button>
@@ -189,7 +189,7 @@ export function AppShell({
                     <TooltipTrigger render={btn} />
                     <TooltipContent side="right">
                       {item.label}
-                      {item.soon ? " (Soon)" : ""}
+                      {item.soon ? " (Pronto)" : ""}
                     </TooltipContent>
                   </Tooltip>
                 );
@@ -206,7 +206,7 @@ export function AppShell({
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between px-2">
                   <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                    Meal Calendars
+                    Calendarios de comidas
                   </span>
                   <button
                     type="button"
@@ -214,7 +214,7 @@ export function AppShell({
                       if (isMobileDrawer) setMobileMenuOpen(false);
                       onOpenNewCalendar();
                     }}
-                    aria-label="New meal calendar"
+                    aria-label="Nuevo calendario de comidas"
                     className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
                   >
                     <Plus className="h-3.5 w-3.5" />
@@ -223,7 +223,7 @@ export function AppShell({
 
                 {calendars.length === 0 ? (
                   <p className="px-2 py-1 text-xs text-muted-foreground">
-                    No calendars yet
+                    Sin calendarios todavía
                   </p>
                 ) : (
                   <div className="space-y-0.5">
@@ -267,7 +267,7 @@ export function AppShell({
                     className="h-8 w-full justify-start gap-2 text-xs text-muted-foreground hover:text-sidebar-foreground"
                   >
                     <Plus className="h-3.5 w-3.5" />
-                    New calendar
+                    Nuevo calendario
                   </Button>
                   <Button
                     type="button"
@@ -280,7 +280,7 @@ export function AppShell({
                     className="h-8 w-full justify-start gap-2 text-xs text-muted-foreground hover:text-sidebar-foreground"
                   >
                     <Home className="h-3.5 w-3.5" />
-                    New family group
+                    Nuevo grupo familiar
                   </Button>
                 </div>
               </div>
@@ -303,7 +303,7 @@ export function AppShell({
                 if (isMobileDrawer) setMobileMenuOpen(false);
                 setThemeDialogOpen(true);
               }}
-              aria-label="Open theme selector"
+              aria-label="Abrir selector de temas"
               className={
                 showLabels
                   ? "h-8 flex-1 justify-start gap-2 px-2 text-xs"
@@ -343,7 +343,7 @@ export function AppShell({
               variant="ghost"
               size="icon-sm"
               onClick={onLogout}
-              aria-label="Sign out"
+              aria-label="Cerrar sesión"
               className="shrink-0 text-muted-foreground hover:text-destructive"
             >
               <LogOut className="h-4 w-4" />
@@ -373,7 +373,7 @@ export function AppShell({
           className="w-[280px] p-0 border-r border-sidebar-border"
         >
           <SheetHeader className="sr-only">
-            <SheetTitle>Navigation</SheetTitle>
+            <SheetTitle>Navegación</SheetTitle>
           </SheetHeader>
           {renderSidebarBody(true)}
         </SheetContent>
@@ -389,7 +389,7 @@ export function AppShell({
               variant="ghost"
               size="icon"
               onClick={() => setMobileMenuOpen(true)}
-              aria-label="Open navigation menu"
+              aria-label="Abrir menú de navegación"
               className="h-10 w-10 shrink-0"
             >
               <Menu className="h-5 w-5" />
@@ -403,13 +403,13 @@ export function AppShell({
                   <>
                     <Users className="h-3 w-3" />
                     <span className="truncate">
-                      {selectedCalendar.householdName ?? "Family Shared"}
+                      {selectedCalendar.householdName ?? "Compartido con familia"}
                     </span>
                   </>
                 ) : (
                   <>
                     <Lock className="h-3 w-3" />
-                    <span>Private</span>
+                    <span>Privado</span>
                   </>
                 )}
               </div>
@@ -422,7 +422,7 @@ export function AppShell({
               variant="ghost"
               size="icon"
               onClick={() => setThemeDialogOpen(true)}
-              aria-label="Choose color theme"
+              aria-label="Elegir tema de color"
               className="h-10 w-10"
             >
               <Palette className="h-4 w-4" />
@@ -438,7 +438,7 @@ export function AppShell({
 
         {/* Mobile bottom navigation bar */}
         <nav
-          aria-label="Primary mobile navigation"
+          aria-label="Navegación móvil principal"
           className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t bg-background/95 backdrop-blur-sm lg:hidden"
         >
           <button
@@ -446,7 +446,7 @@ export function AppShell({
             className="flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-medium text-primary"
           >
             <CalendarDays className="h-5 w-5" />
-            <span>Meals</span>
+            <span>Comidas</span>
           </button>
           <button
             type="button"
@@ -454,7 +454,7 @@ export function AppShell({
             className="flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] text-muted-foreground/60"
           >
             <Wallet className="h-5 w-5" />
-            <span>Expenses</span>
+            <span>Gastos</span>
           </button>
           <button
             type="button"
@@ -462,7 +462,7 @@ export function AppShell({
             className="flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] text-muted-foreground/60"
           >
             <CheckSquare className="h-5 w-5" />
-            <span>Activities</span>
+            <span>Actividades</span>
           </button>
           <button
             type="button"
@@ -470,7 +470,7 @@ export function AppShell({
             className="flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground"
           >
             <Palette className="h-5 w-5" />
-            <span>Themes</span>
+            <span>Temas</span>
           </button>
         </nav>
       </div>

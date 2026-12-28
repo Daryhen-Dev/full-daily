@@ -77,7 +77,7 @@ export function CreateCalendarDialog({
       onOpenChange(false);
     } catch (err) {
       setServerError(
-        err instanceof Error ? err.message : "Failed to create calendar"
+        err instanceof Error ? err.message : "No se pudo crear el calendario"
       );
     }
   };
@@ -86,10 +86,9 @@ export function CreateCalendarDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>New meal calendar</DialogTitle>
+          <DialogTitle>Nuevo calendario de comidas</DialogTitle>
           <DialogDescription>
-            Keep a calendar private for yourself or share it with a family
-            household.
+            Mantén un calendario privado o compártelo con tu grupo familiar.
           </DialogDescription>
         </DialogHeader>
 
@@ -101,10 +100,10 @@ export function CreateCalendarDialog({
           )}
 
           <div className="space-y-1.5">
-            <Label htmlFor="calendar-name">Calendar name</Label>
+            <Label htmlFor="calendar-name">Nombre del calendario</Label>
             <Input
               id="calendar-name"
-              placeholder="e.g. Weekly Family Menu"
+              placeholder="Ej. Menú familiar semanal"
               {...register("name")}
             />
             {errors.name && (
@@ -113,7 +112,7 @@ export function CreateCalendarDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="calendar-visibility">Visibility</Label>
+            <Label htmlFor="calendar-visibility">Visibilidad</Label>
             <select
               id="calendar-visibility"
               value={visibility}
@@ -124,21 +123,21 @@ export function CreateCalendarDialog({
               }
               className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <option value="PRIVATE">Private (only me)</option>
+              <option value="PRIVATE">Privado (solo yo)</option>
               <option value="HOUSEHOLD" disabled={households.length === 0}>
-                Shared with family household
+                Compartido con grupo familiar
               </option>
             </select>
             {households.length === 0 && (
               <p className="text-xs text-muted-foreground">
-                Create a family household first to share a calendar.
+                Crea primero un grupo familiar para compartir un calendario.
               </p>
             )}
           </div>
 
           {visibility === "HOUSEHOLD" && households.length > 0 && (
             <div className="space-y-1.5">
-              <Label htmlFor="calendar-household">Household</Label>
+              <Label htmlFor="calendar-household">Grupo familiar</Label>
               <select
                 id="calendar-household"
                 {...register("householdId")}
@@ -164,13 +163,13 @@ export function CreateCalendarDialog({
               variant="outline"
               onClick={() => onOpenChange(false)}
             >
-              Cancel
+              Cancelar
             </Button>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               )}
-              Create calendar
+              Crear calendario
             </Button>
           </DialogFooter>
         </form>

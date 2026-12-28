@@ -29,10 +29,11 @@ export function ThemePickerDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Palette className="h-4 w-4 text-primary" />
-            Appearance &amp; Themes
+            Apariencia y temas
           </DialogTitle>
           <DialogDescription>
-            Pick a color palette and switch between Light and Dark mode anytime.
+            Elige una paleta de colores y cambia entre modo claro y oscuro cuando
+            quieras.
           </DialogDescription>
         </DialogHeader>
 
@@ -48,7 +49,7 @@ export function ThemePickerDialog({
             }`}
           >
             <Sun className="h-4 w-4" />
-            Light
+            Claro
           </button>
           <button
             type="button"
@@ -60,7 +61,7 @@ export function ThemePickerDialog({
             }`}
           >
             <Moon className="h-4 w-4" />
-            Dark
+            Oscuro
           </button>
         </div>
 
@@ -126,7 +127,7 @@ export function ModeToggleButton({
       variant="ghost"
       size="icon"
       onClick={toggleMode}
-      aria-label={mode === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+      aria-label={mode === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
       className={className}
     >
       {mode === "dark" ? (

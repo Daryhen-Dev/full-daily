@@ -27,10 +27,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 const MEAL_TYPE_OPTIONS: { value: MealTypeValue; label: string }[] = [
-  { value: "BREAKFAST", label: "Breakfast" },
-  { value: "LUNCH", label: "Lunch" },
-  { value: "SNACK", label: "Snack" },
-  { value: "DINNER", label: "Dinner" },
+  { value: "BREAKFAST", label: "Desayuno" },
+  { value: "LUNCH", label: "Almuerzo" },
+  { value: "SNACK", label: "Merienda" },
+  { value: "DINNER", label: "Cena" },
 ];
 
 interface MealEntryDialogProps {
@@ -118,7 +118,7 @@ export function MealEntryDialog({
       onOpenChange(false);
     } catch (err) {
       setServerError(
-        err instanceof Error ? err.message : "Failed to save meal"
+        err instanceof Error ? err.message : "No se pudo guardar la comida"
       );
     }
   };
@@ -132,7 +132,7 @@ export function MealEntryDialog({
       onOpenChange(false);
     } catch (err) {
       setServerError(
-        err instanceof Error ? err.message : "Failed to delete meal"
+        err instanceof Error ? err.message : "No se pudo eliminar la comida"
       );
     } finally {
       setIsDeleting(false);
@@ -144,11 +144,11 @@ export function MealEntryDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
-            {editingEntry ? "Edit meal" : "Schedule meal"}
+            {editingEntry ? "Editar comida" : "Programar comida"}
           </DialogTitle>
           <DialogDescription>
-            Enter a meal name directly. Recipes and shopping lists will connect
-            here in Phase 2.
+            Ingresa el nombre de la comida directamente. Las recetas y listas de
+            compras se conectarán en la Fase 2.
           </DialogDescription>
         </DialogHeader>
 
@@ -160,10 +160,10 @@ export function MealEntryDialog({
           )}
 
           <div className="space-y-1.5">
-            <Label htmlFor="meal-title">Meal</Label>
+            <Label htmlFor="meal-title">Comida</Label>
             <Input
               id="meal-title"
-              placeholder="e.g. Grilled chicken with salad"
+              placeholder="Ej. Pollo a la plancha con ensalada"
               {...register("customTitle")}
             />
             {errors.customTitle && (
@@ -175,7 +175,7 @@ export function MealEntryDialog({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="meal-date">Date</Label>
+              <Label htmlFor="meal-date">Fecha</Label>
               <Input id="meal-date" type="date" {...register("date")} />
               {errors.date && (
                 <p className="text-xs text-destructive">
@@ -185,7 +185,7 @@ export function MealEntryDialog({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="meal-type">Meal slot</Label>
+              <Label htmlFor="meal-type">Turno</Label>
               <select
                 id="meal-type"
                 {...register("mealType")}
@@ -202,7 +202,7 @@ export function MealEntryDialog({
 
           {availableCooks.length > 0 && (
             <div className="space-y-1.5">
-              <Label htmlFor="meal-cook">Assigned cook (optional)</Label>
+              <Label htmlFor="meal-cook">Cocinero asignado (opcional)</Label>
               <select
                 id="meal-cook"
                 {...register("assignedCookId", {
@@ -210,7 +210,7 @@ export function MealEntryDialog({
                 })}
                 className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <option value="">Unassigned</option>
+                <option value="">Sin asignar</option>
                 {availableCooks.map((member) => (
                   <option key={member.userId} value={member.userId}>
                     {member.displayName}
@@ -221,11 +221,11 @@ export function MealEntryDialog({
           )}
 
           <div className="space-y-1.5">
-            <Label htmlFor="meal-notes">Notes (optional)</Label>
+            <Label htmlFor="meal-notes">Notas (opcional)</Label>
             <Textarea
               id="meal-notes"
               rows={3}
-              placeholder="Prep reminders, sides, or leftovers..."
+              placeholder="Recordatorios de preparación, acompañamientos o sobrantes..."
               {...register("notes")}
             />
             {errors.notes && (
@@ -247,7 +247,7 @@ export function MealEntryDialog({
                 ) : (
                   <Trash2 className="mr-1.5 h-3.5 w-3.5" />
                 )}
-                Delete
+                Eliminar
               </Button>
             ) : (
               <span />
@@ -259,13 +259,13 @@ export function MealEntryDialog({
                 variant="outline"
                 onClick={() => onOpenChange(false)}
               >
-                Cancel
+                Cancelar
               </Button>
               <Button type="submit" disabled={isSubmitting || isDeleting}>
                 {isSubmitting && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 )}
-                {editingEntry ? "Save changes" : "Add meal"}
+                {editingEntry ? "Guardar cambios" : "Agregar comida"}
               </Button>
             </div>
           </DialogFooter>

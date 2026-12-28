@@ -59,7 +59,7 @@ export default function RegisterPage() {
       router.refresh();
     } catch (err) {
       setServerError(
-        err instanceof Error ? err.message : "Unable to create account"
+        err instanceof Error ? err.message : "No se pudo crear la cuenta"
       );
     }
   };
@@ -72,7 +72,7 @@ export default function RegisterPage() {
           variant="ghost"
           size="icon"
           onClick={() => setThemeOpen(true)}
-          aria-label="Choose color theme"
+          aria-label="Elegir tema de color"
         >
           <Palette className="h-4 w-4" />
         </Button>
@@ -85,10 +85,11 @@ export default function RegisterPage() {
             <CalendarDays className="h-5 w-5" />
           </div>
           <CardTitle className="text-2xl font-semibold tracking-tight">
-            Create your account
+            Crear cuenta
           </CardTitle>
           <CardDescription>
-            Start planning weekly meals privately or with your household.
+            Empieza a planificar tus comidas semanales en privado o con tu
+            familia.
           </CardDescription>
         </CardHeader>
 
@@ -101,7 +102,7 @@ export default function RegisterPage() {
             )}
 
             <div className="space-y-1.5">
-              <Label htmlFor="displayName">Display name</Label>
+              <Label htmlFor="displayName">Nombre visible</Label>
               <Input
                 id="displayName"
                 placeholder="Alex"
@@ -117,11 +118,11 @@ export default function RegisterPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">Correo electrónico</Label>
               <Input
                 id="email"
                 type="email"
-                placeholder="you@example.com"
+                placeholder="correo@ejemplo.com"
                 autoComplete="email"
                 className="h-10"
                 {...register("email")}
@@ -134,11 +135,11 @@ export default function RegisterPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">Contraseña</Label>
               <Input
                 id="password"
                 type="password"
-                placeholder="Minimum 8 characters"
+                placeholder="Mínimo 8 caracteres"
                 autoComplete="new-password"
                 className="h-10"
                 {...register("password")}
@@ -158,18 +159,18 @@ export default function RegisterPage() {
               {isSubmitting && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               )}
-              Create account
+              Crear cuenta
             </Button>
           </CardContent>
 
           <CardFooter className="flex justify-center border-t pt-4 text-sm text-muted-foreground">
             <span>
-              Already have an account?{" "}
+              ¿Ya tienes cuenta?{" "}
               <Link
                 href="/login"
                 className="font-medium text-primary hover:underline"
               >
-                Sign in
+                Iniciar sesión
               </Link>
             </span>
           </CardFooter>
